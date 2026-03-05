@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Document;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class DocumentController extends Controller
 {
@@ -14,5 +15,165 @@ class DocumentController extends Controller
         $documents = Document::get();
 
         return view('documents.show', compact('documents'));
+    }
+
+    public function createDocuments(Request $request) {
+        $selection = $request['student_type'] . "_" . $request['document_type'];
+        $running_number = DB::table('running_numbers')
+            ->where('student_type',$request['student_type'])
+            ->where('document_type',$request['document_type'])
+            ->first();
+
+        $cleaned_output = $this->selectDataProcess($selection);
+        return view('documents.create', compact('selection','cleaned_output','running_number'));
+    }
+
+    protected function selectDataProcess($selection) {
+        $output = null;
+            
+        switch($selection) {
+            case 'UG_TR':
+                $initial_column_selection = [
+                    DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"), 'SESI_KONVO AS CONVO_SESSION','KOD_FAKULTI AS FACULTY_CODE', 'FAKULTI AS FACULTY',
+                    'KOD_PROGRAM AS PROGRAMME_CODE', 'PROGRAM AS PROGRAMME', 'NAMA AS NAME', 'NOMATRIK AS STUDENT_ID_NUMBER', 'NOKP AS IC/PASSPORT_NUMBER',
+                    'SESI_DAFTAR AS INTAKE_SESSION', 'TARIKH_LAHIR AS DATE_OF_BIRTH', 'JANTINA AS GENDER', 'TAHUN_KONVO AS GRADUATION',
+                    'TKH_SAH_SENAT AS SENATE_DATE', 'CGPA_AKHIR AS FINAL_CGPA/STATUS', 'JUM_ALL AS TOTAL_CREDIT', 'JKP_TANPA_GRED AS CREDIT_TRANSFER_WITHOUT_GRADE',
+                    'JKP_DENGAN_GRED AS CREDIT_TRANSFER_WITH_GRADE',
+                    'JKD AS TOTAL CREDIT_EARNED', DB::raw('0 AS CURRENT_PAGE,0 AS TOTAL_PAGES,0 AS PAGE_POINTS'),
+                    DB::raw("CASE
+                        WHEN TAG = 'PK_TANPA_GRED' THEN 'CREDIT TRANSFER WITHOUT GRADE'
+                        WHEN TAG = 'PK_BERGRED' THEN 'CREDIT TRANSFER WITH GRADE'
+                        WHEN TAG = 'PK_CTM' THEN 'CREDIT TRANSFER MOOC (CTM)'
+                        ELSE SESI
+                        END AS SEMESTER
+                    "), 'GPA', 'CGPA', 'JKD_BY_SESI AS CREDIT', "DL_BI AS DEAN_LIST", 'NAMA_KURSUS AS COURSE_NAME', 'GRED AS COURSE_GRADE',
+                    DB::raw("CONCAT_WS('|',KURSUS,STATUS_UM_UG,KREDIT,MATANILAI) AS COURSE_INFORMATION")];
+                
+                $output = $this->queryTranscriptData('ug_transcript_data',$initial_column_selection);
+                break;
+            case 'UG_SJ':
+                break;
+            case 'UG_CR':
+                break;
+            case 'UG-SEPARA_TR':
+                break;
+            case 'UG-SEPARA_SJ':
+                break;
+            case 'PG_TR':
+                break;
+            case 'PG_SJ':
+                break;
+            default:
+        }
+        return $output;
+    }
+
+    protected function queryTranscriptData($table_name,$column_selection) {
+        return DB::table($table_name)->select($column_selection)->get()
+        ->groupBy(['STUDENT_ID_NUMBER', 'SEMESTER']) // Group by student, then year
+        ->flatMap(function ($sem) {
+            return $sem->flatMap(function ($courses) {
+                $courseCount = $courses->count(); // Count courses for this student-year
+
+                // Add course_count to each row in this group
+                return $courses->map(function ($row) use ($courseCount) {
+                    $row->COURSE_COUNT = $courseCount;
+                    return $row;
+                });
+            });
+        })
+        ->values();
+    }
+
+    protected function queryCertificateData($table_name,$column_selection) {
+        return DB::table($table_name)->select($column_selection)->get();
+    }
+
+    protected function RowAdjustmentsUGTR($query,$running_number) {
+        $new_collection = collect();
+
+        $first_pass = true;
+        $course_count = 1;
+        $current_semester = "";
+        $current_student = "";
+        $current_page = 1;
+        $semester_points = 0;
+        $gpa_points = 0;
+        $current_points = 0;
+        $max_points = 390;
+        foreach ($query as $index => $item) {
+            if ($current_student != $item->STUDENT_ID_NUMBER) {
+                if (!$first_pass && $current_points + 135 > 390) { // 
+                    $running_number->current_number++;
+                    $current_page++;
+                    $temp = $this->addLastPageUGTR($new_collection,$running_number,$current_page);
+                    $new_collection->push($temp);
+                }
+
+                $first_pass = false;
+
+                $current_points = 0;
+                $running_number->current_number++;
+                $current_page = 1;
+                $current_student = $item->STUDENT_ID_NUMBER;
+            }
+
+            $semester_points = ($current_semester != $item->SEMESTER) ? 15 : 0;
+            $current_semester = $item->SEMESTER;
+
+            $gpa_points = ($course_count == $item->COURSE_COUNT) ? 23 : 0;
+
+            $current_points += 12 + $semester_points + $gpa_points;
+
+            if ($current_points > $max_points) {
+                $current_points = 12 + 15 + $gpa_points;
+                $running_number->current_number++;
+                $current_page++;
+            }
+
+            $item->CURRENT_PAGE = $current_page;
+            $item->SERIAL_NUMBER = $running_number->prefix . ($running_number->year % 100) . str_pad($running_number->current_number,$running_number->leading_zeroes,"0",STR_PAD_LEFT);
+            $item->ID = collect([$item->STUDENT_ID_NUMBER,'TR','MS',$item->CURRENT_PAGE,$item->SERIAL_NUMBER])->join('_');
+            $item->PAGE_POINTS = $current_points; // This changes the object in memory
+            $item->COURSE_INFORMATION = $item->COURSE_INFORMATION . '|' . $course_count . '|' . $item->COURSE_COUNT;
+
+            $new_collection->push($item);
+
+            if ($course_count == $item->COURSE_COUNT) {
+                $course_count = 1;
+            } else {
+                $course_count++;
+            }
+        }
+
+        if ($current_points + 135 > 390) { // 
+            $running_number->current_number++;
+            $current_page++;
+            $temp = $this->addLastPageUGTR($new_collection,$running_number,$current_page);
+            $new_collection->push($temp);
+        }
+
+        return $new_collection;
+    }
+
+    protected function addLastPageUGTR($new_collection,$running_number,$current_page) {
+        $temp = clone $new_collection->last();
+        
+        $temp->PAGE_POINTS = 135;
+        $temp->SEMESTER = null;
+        $temp->GPA = null;
+        $temp->CGPA = null;
+        $temp->CREDIT = null;
+        $temp->DEAN_LIST = null;
+        $temp->COURSE_NAME = null;
+        $temp->COURSE_GRADE = null;
+        $temp->COURSE_INFORMATION = null;
+        $temp->COURSE_COUNT = null;
+
+        $temp->CURRENT_PAGE = $current_page;
+        $temp->SERIAL_NUMBER = $running_number->prefix . ($running_number->year % 100) . str_pad($running_number->current_number,$running_number->leading_zeroes,"0",STR_PAD_LEFT);
+        $temp->ID = collect([$temp->STUDENT_ID_NUMBER,'TR','MS',$temp->CURRENT_PAGE,$temp->SERIAL_NUMBER])->join('_');
+
+        return $temp;
     }
 }

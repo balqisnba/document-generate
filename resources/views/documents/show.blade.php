@@ -8,18 +8,36 @@
     <title>DOCUMENTS</title>
 </head>
 <body>
-    <form action="" method="POST">
+    <form action="{{ route('documents.create') }}" method="GET">
         @csrf
         <label for="student_type">Student Type</label>
-        <select name="student_type">
-            <option value="UG">UG</option> 
+        <select id="student_type" name="student_type">
+            <option value="UG">UG</option>
+            <option value="UG-SEPARA">UG SEPARA</option>
+            <option value="PG">PG</option> 
         </select>
         <label for="document_type">Document Type</label>
-        <select name="document_type">
-            <option value="TR">Transcript</option> 
+        <select id="document_type" name="document_type">
+            <option value="TR">Transcript</option>
+            <option value="SJ">Certificate</option>
+            <option value="CR" style="display:none;">Professional Certificate</option>
         </select>
         <button type="submit">Submit</button>
     </form>
+
+    <script>
+        document.getElementById('student_type').addEventListener('change', function() {
+            const docType = document.getElementById('document_type');
+            const crOption = docType.querySelector('option[value="CR"]');
+
+            if (this.value === 'UG') {
+                crOption.style.display = 'block';
+            } else {
+                crOption.style.display = 'none';
+            }
+        });
+    </script>
+
 
     <form action="" method="POST">
         @csrf

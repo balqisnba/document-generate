@@ -22,3 +22,4 @@ Route::post('/login', [UserController::class,'login'])->name('login');
 Route::post('/logout', [UserController::class,'logout'])->name('logout');
 
 Route::get('/documents', [DocumentController::class, 'getDocuments'])->name('documents.show');
+Route::get('/documents/create', [DocumentController::class, 'createDocuments'])->name('documents.create');
