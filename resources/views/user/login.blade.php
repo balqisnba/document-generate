@@ -20,5 +20,10 @@
 
         <button type="submit">Log In</button>
     </form>
+
+    @if(session('error'))
+        <h1>{{ session('error') }}</h1>
+    @endif
+
 </body>
 </html>

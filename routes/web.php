@@ -21,4 +21,4 @@ Route::get('/login', [UserController::class,'showLogin'])->name('showlogin');
 Route::post('/login', [UserController::class,'login'])->name('login');
 Route::post('/logout', [UserController::class,'logout'])->name('logout');
 
-Route::get('/documents', [DocumentController::class, 'fetchAllDocuments'])->name('test');
+Route::get('/documents', [DocumentController::class, 'getDocuments'])->name('documents.show');

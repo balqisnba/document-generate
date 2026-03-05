@@ -1,0 +1,15 @@
+.full-width-table {
+    width: 100%;          /* Take full width of page */
+    border-collapse: collapse;
+}
+
+.full-width-table th,
+.full-width-table td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+.full-width-table th {
+    background-color: #f5f5f5;
+}

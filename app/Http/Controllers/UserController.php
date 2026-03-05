@@ -23,7 +23,7 @@ class UserController extends Controller
             return redirect()->route('landing');
         }
 
-        return back();
+        return back()->with('error', 'Incorrect login details. Please try again');
     }
 
     public function logout(Request $request) {

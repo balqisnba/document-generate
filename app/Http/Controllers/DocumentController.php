@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Document;
+use Illuminate\Support\Facades\Auth;
 
 class DocumentController extends Controller
 {
-    public function fetchAllDocuments() {
+    public function getDocuments() {
+        $user = Auth::user();
         $documents = Document::get();
 
-        return response()->json($documents);
+        return view('documents.show', compact('documents'));
     }
 }
