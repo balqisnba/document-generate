@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,5 +18,7 @@ use App\Http\Controllers\DocumentController;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/login', [UserController::class,'login'])->name('user.login');
 
 Route::get('/documents', [DocumentController::class, 'fetchAllDocuments'])->name('test');
