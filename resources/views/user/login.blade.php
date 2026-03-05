@@ -7,5 +7,18 @@
 </head>
 <body>
     <h1>Log In</h1>
+
+    <form action="{{ route('login') }}" method="POST">
+        @csrf
+        <label for="email">Email:</label>
+        <input name="email" type="email" value="{{ old('email') }}" required>
+        <br>
+        
+        <label for="password">Password:</label>
+        <input name="password" type="password" required>
+        <br>
+
+        <button type="submit">Log In</button>
+    </form>
 </body>
 </html>

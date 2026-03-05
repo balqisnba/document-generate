@@ -15,10 +15,10 @@ use App\Http\Controllers\UserController;
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', function () {return view('welcome');})->name('landing');
 
-Route::get('/login', [UserController::class,'login'])->name('user.login');
+Route::get('/login', [UserController::class,'showLogin'])->name('showlogin');
+Route::post('/login', [UserController::class,'login'])->name('login');
+Route::post('/logout', [UserController::class,'logout'])->name('logout');
 
 Route::get('/documents', [DocumentController::class, 'fetchAllDocuments'])->name('test');
