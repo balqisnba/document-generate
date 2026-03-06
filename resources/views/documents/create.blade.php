@@ -11,9 +11,18 @@
     @endif
     @if($cleaned_output != null)
     @foreach($cleaned_output as $row)
-        @foreach($row as $key => $value)
-            <h1>{{ $key . ": " . $value }}</h1>
-        @endforeach
+        <table>
+            <tr>
+                @foreach(array_keys($row) as $key)
+                    <th>{{ $key }}</th>
+                @endforeach
+            </tr>
+            <tr>
+                @foreach($row as $val)
+                    <td>{{ $val }}</td>
+                @endforeach
+            </tr>
+        </table>
         <p>---------------------------------------------------------------------------------------------------------------------------------------------------------------</p>
     @endforeach
     @endif

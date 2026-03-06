@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Document;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class DocumentController extends Controller
 {
@@ -24,11 +25,11 @@ class DocumentController extends Controller
             ->where('document_type',$request['document_type'])
             ->first();
 
-        $cleaned_output = $this->selectDataProcess($selection);
+        $cleaned_output = $this->selectDataProcess($selection,$running_number);
         return view('documents.create', compact('selection','cleaned_output','running_number'));
     }
 
-    protected function selectDataProcess($selection) {
+    protected function selectDataProcess($selection,$running_number) {
         $output = null;
             
         switch($selection) {
@@ -50,6 +51,9 @@ class DocumentController extends Controller
                     DB::raw("CONCAT_WS('|',KURSUS,STATUS_UM_UG,KREDIT,MATANILAI) AS COURSE_INFORMATION")];
                 
                 $output = $this->queryTranscriptData('ug_transcript_data',$initial_column_selection);
+                $output = $this->RowAdjustmentsUGTR($output,$running_number);
+                $output = $this->getTotalPages($output);
+                $output = $this->certusUGTranscriptDataFormat($output);
                 break;
             case 'UG_SJ':
                 break;
@@ -175,5 +179,145 @@ class DocumentController extends Controller
         $temp->ID = collect([$temp->STUDENT_ID_NUMBER,'TR','MS',$temp->CURRENT_PAGE,$temp->SERIAL_NUMBER])->join('_');
 
         return $temp;
+    }
+
+        protected function certusUGTranscriptDataFormat($query) {
+        $output = $query->groupBy('ID')
+        ->map(function ($id) {
+            $student_base = collect($id->first())->except([
+                'CONVO_SESSION',
+                'FACULTY_CODE',
+                'PROGRAMME_CODE',
+                'SEMESTER',
+                'GPA',
+                'CGPA',
+                'CREDIT',
+                'DEAN_LIST',
+                'COURSE_NAME',
+                'COURSE_GRADE',
+                'COURSE_INFORMATION',
+                'COURSE_COUNT',
+                'PAGE_POINTS'
+            ])
+            ->mapWithKeys(function ($value,$key) {
+                $renameMap = [
+                    'SERIAL_NUMBER' => 'SERIAL NUMBER',
+                    'STUDENT_ID_NUMBER' => 'STUDENT ID NUMBER',
+                    'IC/PASSPORT_NUMBER' => 'IC/PASSPORT NUMBER',
+                    'INTAKE_SESSION' => 'INTAKE SESSION',
+                    'DATE_OF_BIRTH' => 'DATE OF BIRTH',
+                    'SENATE_DATE' => 'SENATE DATE',
+                    'FINAL_CGPA/STATUS' => 'FINAL CGPA/STATUS',
+                    'TOTAL_CREDIT' => 'TOTAL CREDIT',
+                    'CREDIT_TRANSFER_WITHOUT_GRADE' => 'CREDIT TRANSFER WITHOUT GRADE',
+                    'CREDIT_TRANSFER_WITH_GRADE' => 'CREDIT TRANSFER WITH GRADE',
+                    'TOTAL CREDIT_EARNED' => 'TOTAL CREDIT EARNED',
+                    'CURRENT_PAGE' => 'CURRENT PAGE@unsecured',
+                    'TOTAL_PAGES' => 'TOTAL PAGES@unsecured'
+                ];
+
+                $newKey = $renameMap[$key] ?? $key;
+                return [$newKey => $value];
+            })
+            ->toArray();
+
+            $row = $student_base;
+
+            $semesters = $id->groupBy('SEMESTER')
+            ->map(function ($sem_items) {
+                $sem_info = $sem_items->first();
+                return [
+                    'SEMESTER' => $sem_info->SEMESTER,
+                    'GPA' => $sem_info->GPA,
+                    'CGPA' => $sem_info->CGPA,
+                    'CREDIT_EARNED' => $sem_info->CREDIT,
+                    'DEAN_LIST' => $sem_info->DEAN_LIST,
+                    'COURSE_COUNT' => $sem_info->COURSE_COUNT,
+                    'COURSES' => $sem_items->map(function ($course) {
+                        return [
+                            'COURSE_NAME' => $course->COURSE_NAME,
+                            'COURSE_GRADE' => $course->COURSE_GRADE,
+                            'COURSE_INFORMATION' => $course->COURSE_INFORMATION
+                        ];
+                    })->toArray()
+                ];
+            })->toArray();
+
+            $sem_number = 1;
+
+            foreach ($semesters as $sem) {
+                $sub_sem = "";
+                if (Str::contains($sem['SEMESTER'],'SPECIAL EXAM')) {
+                    $row[Str::remove(['(',')'],$sem['SEMESTER'])] = $sem['SEMESTER'];
+                    $sub_sem = Str::substr($sem['SEMESTER'],18,11);
+                } elseif (Str::contains($sem['SEMESTER'],'CREDIT')) {
+                    $row['CREDIT EXEMPTION'] = $sem['SEMESTER'];
+                    $sub_sem = 'CREDIT EXEMPTION';
+                } else if ($sem['SEMESTER'] == '' || $sem['SEMESTER'] == null) {
+                    $sub_sem = ' ';
+                    $row[' '] = '';
+                } else {
+                    $row[$sem['SEMESTER']] = $sem['SEMESTER'];
+                    $sub_sem = Str::substr($sem['SEMESTER'],18,11);
+                }
+
+                if ($sem['GPA'] == 0 || $sem['GPA'] == '0' || $sem['GPA'] == '0.00' || $sem['GPA'] == null) {
+                    $row[$sub_sem . ' GPA@unsecured'] = $sem['GPA'];
+                    $row[$sub_sem . ' CGPA@unsecured'] = $sem['CGPA'];
+                    $row[$sub_sem . ' CREDIT EARNED@unsecured'] = $sem['CREDIT_EARNED'];
+                } else {
+                    $row[$sub_sem . ' GPA'] = $sem['GPA'];
+                    $row[$sub_sem . ' CGPA'] = $sem['CGPA'];
+                    $row[$sub_sem . ' CREDIT EARNED'] = $sem['CREDIT_EARNED'];
+                }
+
+                if ($sem['DEAN_LIST'] == "" || $sem['DEAN_LIST'] == null) {
+                    $row[$sub_sem . " DEAN'S LIST@unsecured"] = $sem['DEAN_LIST'];
+                } else {
+                    $row[$sub_sem . " DEAN'S LIST"] = $sem['DEAN_LIST'];
+                }
+
+                $row[$sub_sem . ' COURSE COUNT@unsecured'] = $sem['COURSE_COUNT'];
+
+                $course_number = 1;
+
+                foreach($sem['COURSES'] as $course) {
+                    if ($course['COURSE_NAME'] != '' && $course['COURSE_NAME'] != null) {
+                        $sub_course = explode('|',$course['COURSE_INFORMATION']);
+                        $course_prefix = $sub_sem . ' ' . $sub_course[0] . (($sub_course[1] != "" || $sub_course[1] != null) ? ' ' . $sub_course[1] : '');
+                        $row[$course_prefix] = $course["COURSE_NAME"];
+                        $row[$course_prefix . ' GRADE'] = $course['COURSE_GRADE'];
+                        $row['SEM ' . $sem_number . ' COURSE INFO ' . $course_number . '@unsecured'] = $course['COURSE_INFORMATION'];
+                        $course_number++;
+                    }
+                }
+
+                $sem_number++;
+                
+            }
+
+
+            return $row;
+        })->values();
+
+        return $output;
+    }
+
+    protected function getTotalPages($query) {
+        $output = $query
+            ->groupBy('STUDENT_ID_NUMBER')
+            ->flatMap(function ($items) {
+                // Find max current_page for this ID
+                $maxPage = $items->max('CURRENT_PAGE');
+
+                // Add total_pages to each row
+                return $items->map(function ($item) use ($maxPage) {
+                    $item->TOTAL_PAGES = $maxPage;
+                    return $item;
+                });
+            })
+            ->values();
+
+        return $output;
     }
 }
