@@ -24,6 +24,11 @@ class GenerateDocumentJob implements ShouldQueue
     {
         //
         $this->payload = $payload;
+        // Payload Content:
+        //     - certus_api_key
+        //     - issuer
+        //     - document_name
+        //     - row: csv data
     }
 
     /**

@@ -25,6 +25,10 @@ class DownloadDocumentJob implements ShouldQueue
     {
         //
         $this->payload = $payload;
+        // Payload Content:
+        //     - certus_api_key
+        //     - batch_id
+        //     - issuer
     }
 
     /**
