@@ -363,7 +363,7 @@
                                 title="Revoke Document"
                                 onclick="return confirm('Are you sure you want to revoke this document?')">
 
-                                    &#8634;
+                                    &#10006;
                             </a>
 
                         @endif
