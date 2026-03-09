@@ -67,7 +67,7 @@ class GenerateDocumentJob implements ShouldQueue
         ->post(env('CERTUS_BASE_API_URL') . '/batches', [
             'name' => 'Test ' . $this->payload['document_name'],
             'description' => '25_Feb ' . $this->payload['document_name'],
-            'templateId' => 'lembahsarisdnbhd9Q26Q7',
+            'templateId' => $this->payload['template'],
             'documentTypeId' => env('CERTUS_DOCUMENT_TYPE'),
             'mergedPdf' => false
         ]);

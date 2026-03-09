@@ -35,7 +35,8 @@ class DocumentController extends Controller
         //             'document_name' => $row['ID'],
         //             'row' => $row,
         //             'certus_api_key' => $user->certus_api_key,
-        //             'issuer' => $user->issuer
+        //             'issuer' => $user->issuer,
+        //             'template' => $template
         //         ];
         //         GenerateDocumentJob::dispatch($payload)->onQueue('generate');
         //     }
@@ -85,7 +86,7 @@ class DocumentController extends Controller
                 $output = $this->certusUGTranscriptDataFormat($output);
                 break;
             case 'UG_SJ':
-                $template = 'UG_SJ_Template';
+                $template = 'lembahsarisdnbhd5QW0M9';
                 $initial_column_selection = [
                     DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"),
                     "NOMATRIK AS NOMBOR MATRIK/STUDENT ID NUMBER", "NAMA AS NAMA/NAME", "NAMA_PROGRAM AS PROGRAM",
@@ -130,7 +131,24 @@ class DocumentController extends Controller
     protected function queryCertificateData($table_name,$column_selection) {
         return DB::table($table_name)->select($column_selection)->get()->map(function ($row) {
             return (array) $row;
-        })->toArray();
+        })
+        ->map(function ($row) {
+        // Rename one key
+        $newRow = [];
+        foreach ($row as $key => $value) {
+            if ($key == "SERIAL_NUMBER") {
+                $newRow['NOMBOR SIRI/SERIAL NUMBER'] = $row[$key];
+            } elseif ($key == "KELAS IJAZAH" || $key == "DEGREE CLASS") {
+                if ($row[$key] == "" || $row[$key] == null) {
+                    $newRow[$key . "@unsecured"] = $row[$key];
+                }
+            }else {
+                $newRow[$key] = $row[$key];
+            }
+        }
+        return $newRow;
+        })
+        ->toArray();
     }
 
     protected function RowAdjustmentsUGTR($query,$running_number) {
