@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Document;
+use App\Jobs\GenerateDocumentJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -19,6 +20,7 @@ class DocumentController extends Controller
     }
 
     public function createDocuments(Request $request) {
+        $user = Auth::user();
         $selection = $request['student_type'] . "_" . $request['document_type'];
         $running_number = DB::table('running_numbers')
             ->where('student_type',$request['student_type'])
@@ -26,6 +28,26 @@ class DocumentController extends Controller
             ->first();
 
         $cleaned_output = $this->selectDataProcess($selection,$running_number);
+
+        // foreach ($cleaned_output as $row) {
+        //     $payload = [
+        //         'document_name' => $row['ID'],
+        //         'row' => $row,
+        //         'certus_api_key' => $user->certus_api_key,
+        //         'issuer' => $user->issuer
+        //     ];
+        //     GenerateDocumentJob::dispatch($payload)->onQueue('generate');
+        // }
+
+        DB::table('running_numbers')->where('student_type',$running_number->student_type)
+        ->where('document_type',$running_number->document_type)
+        ->where('year',$running_number->year)
+        ->update([
+            'current_number' => $running_number->current_number,
+            'updated_at' => now()
+        ]);
+
+        // return back();
         return view('documents.create', compact('selection','cleaned_output','running_number'));
     }
 
