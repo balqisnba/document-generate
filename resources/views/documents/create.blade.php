@@ -9,6 +9,7 @@
     @if($running_number != null)
         <h1>{{ print_r($running_number) }}</h1>
     @endif
+    <h1>{{ $template }}</h1>
     @if($cleaned_output != null)
     @foreach($cleaned_output as $row)
         <table>

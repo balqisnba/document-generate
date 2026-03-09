@@ -68,7 +68,8 @@ class GenerateDocumentJob implements ShouldQueue
             'name' => 'Test ' . $this->payload['document_name'],
             'description' => '25_Feb ' . $this->payload['document_name'],
             'templateId' => 'lembahsarisdnbhd9Q26Q7',
-            'documentTypeId' => env('CERTUS_DOCUMENT_TYPE')
+            'documentTypeId' => env('CERTUS_DOCUMENT_TYPE'),
+            'mergedPdf' => false
         ]);
 
         fclose($handle);

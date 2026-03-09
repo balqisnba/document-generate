@@ -27,37 +27,39 @@ class DocumentController extends Controller
             ->where('document_type',$request['document_type'])
             ->first();
 
-        $cleaned_output = $this->selectDataProcess($selection,$running_number);
+        list($cleaned_output,$template) = $this->selectDataProcess($selection,$running_number);
 
-        if (!empty($cleaned_output) || $cleaned_output != null) {
-            foreach ($cleaned_output as $row) {
-                $payload = [
-                    'document_name' => $row['ID'],
-                    'row' => $row,
-                    'certus_api_key' => $user->certus_api_key,
-                    'issuer' => $user->issuer
-                ];
-                GenerateDocumentJob::dispatch($payload)->onQueue('generate');
-            }
+        // if (!empty($cleaned_output) || $cleaned_output != null) {
+        //     foreach ($cleaned_output as $row) {
+        //         $payload = [
+        //             'document_name' => $row['ID'],
+        //             'row' => $row,
+        //             'certus_api_key' => $user->certus_api_key,
+        //             'issuer' => $user->issuer
+        //         ];
+        //         GenerateDocumentJob::dispatch($payload)->onQueue('generate');
+        //     }
 
-            DB::table('running_numbers')->where('student_type',$running_number->student_type)
-            ->where('document_type',$running_number->document_type)
-            ->where('year',$running_number->year)
-            ->update([
-                'current_number' => $running_number->current_number,
-                'updated_at' => now()
-            ]);
-        }
+        //     DB::table('running_numbers')->where('student_type',$running_number->student_type)
+        //     ->where('document_type',$running_number->document_type)
+        //     ->where('year',$running_number->year)
+        //     ->update([
+        //         'current_number' => $running_number->current_number,
+        //         'updated_at' => now()
+        //     ]);
+        // }
 
-        return back();
-        // return view('documents.create', compact('selection','cleaned_output','running_number'));
+        // return back();
+        return view('documents.create', compact('selection','cleaned_output','running_number','template'));
     }
 
     protected function selectDataProcess($selection,$running_number) {
         $output = null;
+        $template = null;
             
         switch($selection) {
             case 'UG_TR':
+                $template = 'lembahsarisdnbhd9Q26Q7';
                 $initial_column_selection = [
                     DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"), 'SESI_KONVO AS CONVO_SESSION','KOD_FAKULTI AS FACULTY_CODE', 'FAKULTI AS FACULTY',
                     'KOD_PROGRAM AS PROGRAMME_CODE', 'PROGRAM AS PROGRAMME', 'NAMA AS NAME', 'NOMATRIK AS STUDENT_ID_NUMBER', 'NOKP AS IC/PASSPORT_NUMBER',
@@ -83,6 +85,14 @@ class DocumentController extends Controller
                 $output = $this->certusUGTranscriptDataFormat($output);
                 break;
             case 'UG_SJ':
+                $template = 'UG_SJ_Template';
+                $initial_column_selection = [
+                    DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"),
+                    "NOMATRIK AS NOMBOR MATRIK/STUDENT ID NUMBER", "NAMA AS NAMA/NAME", "NAMA_PROGRAM AS PROGRAM",
+                    "PROG_NAME AS PROGRAMME", "KELAS_IJAZAH_BM AS KELAS IJAZAH", "KELAS_IJAZAH_BI AS DEGREE CLASS",
+                    "NamaTarikh_BM AS TARIKH", "NamaTarikh_BI AS DATE", "NOKP AS NOMBOR IC/PASSPORT / IC/PASSPORT NUMBER"
+                ];
+                $output = $this->queryCertificateData('ug_sijil_data',$initial_column_selection);
                 break;
             case 'UG_CR':
                 return [];
@@ -97,7 +107,7 @@ class DocumentController extends Controller
                 break;
             default:
         }
-        return $output;
+        return [$output,$template];
     }
 
     protected function queryTranscriptData($table_name,$column_selection) {
@@ -118,7 +128,9 @@ class DocumentController extends Controller
     }
 
     protected function queryCertificateData($table_name,$column_selection) {
-        return DB::table($table_name)->select($column_selection)->get();
+        return DB::table($table_name)->select($column_selection)->get()->map(function ($row) {
+            return (array) $row;
+        })->toArray();
     }
 
     protected function RowAdjustmentsUGTR($query,$running_number) {
