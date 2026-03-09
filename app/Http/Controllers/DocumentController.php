@@ -29,23 +29,25 @@ class DocumentController extends Controller
 
         $cleaned_output = $this->selectDataProcess($selection,$running_number);
 
-        foreach ($cleaned_output as $row) {
-            $payload = [
-                'document_name' => $row['ID'],
-                'row' => $row,
-                'certus_api_key' => $user->certus_api_key,
-                'issuer' => $user->issuer
-            ];
-            GenerateDocumentJob::dispatch($payload)->onQueue('generate');
-        }
+        if (!empty($cleaned_output) || $cleaned_output != null) {
+            foreach ($cleaned_output as $row) {
+                $payload = [
+                    'document_name' => $row['ID'],
+                    'row' => $row,
+                    'certus_api_key' => $user->certus_api_key,
+                    'issuer' => $user->issuer
+                ];
+                GenerateDocumentJob::dispatch($payload)->onQueue('generate');
+            }
 
-        DB::table('running_numbers')->where('student_type',$running_number->student_type)
-        ->where('document_type',$running_number->document_type)
-        ->where('year',$running_number->year)
-        ->update([
-            'current_number' => $running_number->current_number,
-            'updated_at' => now()
-        ]);
+            DB::table('running_numbers')->where('student_type',$running_number->student_type)
+            ->where('document_type',$running_number->document_type)
+            ->where('year',$running_number->year)
+            ->update([
+                'current_number' => $running_number->current_number,
+                'updated_at' => now()
+            ]);
+        }
 
         return back();
         // return view('documents.create', compact('selection','cleaned_output','running_number'));
@@ -73,6 +75,9 @@ class DocumentController extends Controller
                     DB::raw("CONCAT_WS('|',KURSUS,STATUS_UM_UG,KREDIT,MATANILAI) AS COURSE_INFORMATION")];
                 
                 $output = $this->queryTranscriptData('ug_transcript_data',$initial_column_selection);
+                if ($output->isEmpty()) {
+                    return [];
+                }
                 $output = $this->RowAdjustmentsUGTR($output,$running_number);
                 $output = $this->getTotalPages($output);
                 $output = $this->certusUGTranscriptDataFormat($output);
@@ -80,6 +85,7 @@ class DocumentController extends Controller
             case 'UG_SJ':
                 break;
             case 'UG_CR':
+                return [];
                 break;
             case 'UG-SEPARA_TR':
                 break;
