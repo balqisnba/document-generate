@@ -1,193 +1,142 @@
-<!DOCTYPE html>
-<html>
+@extends('layouts.app')
 
-<head>
+@section('content')
 
-	<meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Student Documents</title>
+<style>
 
-	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+	.container{
+		max-width:1100px;
+		margin:auto;
+	}
 
-	<style>
+	/* CARD */
 
-		body{
-			font-family:Arial, sans-serif;
-			background:#f4f6f9;
-			margin:0;
-			padding:40px;
-		}
+	.card{
+		background:white;
+		padding:30px;
+		border-radius:10px;
+		box-shadow:0 3px 12px rgba(0,0,0,0.08);
+		margin-bottom:30px;
+	}
 
-		.container{
-			max-width:1100px;
-			margin:auto;
-		}
+	/* FORM */
 
-		h1{
-			margin-bottom:30px;
-		}
+	.form-row{
+		display:flex;
+		gap:25px;
+		flex-wrap:wrap;
+		margin-bottom:20px;
+	}
 
-		/* CARD */
+	.form-group{
+		display:flex;
+		flex-direction:column;
+		width:260px;
+	}
 
-		.card{
-			background:white;
-			padding:30px;
-			border-radius:10px;
-			box-shadow:0 3px 12px rgba(0,0,0,0.08);
-			margin-bottom:30px;
-		}
+	label{
+		font-weight:600;
+		margin-bottom:6px;
+	}
 
-		/* FORM LAYOUT */
+	/* DROPDOWN */
 
-		.form-row{
-			display:flex;
-			gap:25px;
-			flex-wrap:wrap;
-			margin-bottom:20px;
-		}
+	.select-box{
+		position:relative;
+	}
 
-		.form-group{
-			display:flex;
-			flex-direction:column;
-			width:260px;
-		}
+	.select-box select{
+		width:100%;
+		padding:10px 35px 10px 12px;
+		border:1px solid #ccc;
+		border-radius:6px;
+		font-size:14px;
+		appearance:none;
+		background:white;
+		cursor:pointer;
+	}
 
-		label{
-			font-weight:600;
-			margin-bottom:6px;
-		}
+	.select-box::after{
+		content:"▾";
+		position:absolute;
+		right:12px;
+		top:50%;
+		transform:translateY(-50%);
+		font-size:14px;
+	}
 
-		/* DROPDOWN */
+	/* BUTTON */
 
-		.select-box{
-			position:relative;
-		}
+	button{
+		padding:10px 20px;
+		border:none;
+		border-radius:6px;
+		background:#2c3e50;
+		color:white;
+		cursor:pointer;
+		font-size:14px;
+	}
 
-		.select-box select{
-			width:100%;
-			padding:10px 35px 10px 12px;
-			border:1px solid #ccc;
-			border-radius:6px;
-			font-size:14px;
-			appearance:none;
-			background:white;
-			cursor:pointer;
-		}
+	button:hover{
+		background:#1a252f;
+	}
 
-		/* DROPDOWN V SYMBOL */
+	/* BUTTON GROUP */
 
-		.select-box::after{
-			content:"▾";
-			position:absolute;
-			right:12px;
-			top:50%;
-			transform:translateY(-50%);
-			font-size:14px;
-			pointer-events:none;
-		}
+	.btn-group{
+		display:flex;
+		gap:15px;
+		flex-wrap:wrap;
+	}
 
-		/* BUTTONS */
+	/* STATUS BADGE */
 
-		button{
-			padding:10px 20px;
-			border:none;
-			border-radius:6px;
-			background:#2c3e50;
-			color:white;
-			cursor:pointer;
-			font-size:14px;
-		}
+	.status-badge{
+		padding:6px 12px;
+		border-radius:6px;
+		font-size:12px;
+		color:white;
+	}
 
-		button:hover{
-			background:#1a252f;
-		}
+	.status-pending{
+		background:#f1c40f;
+	}
 
-		/* ACTION BUTTON GROUP */
+	.status-downloaded{
+		background:#f39c12;
+	}
 
-		.btn-group{
-			display:flex;
-			gap:15px;
-			flex-wrap:wrap;
-		}
+	.status-activated{
+		background:#27ae60;
+	}
 
-        /* STATUS BADGES */
+	.status-revoked{
+		background:#e74c3c;
+	}
 
-        .status-badge{
-            padding:6px 12px;
-            border-radius:6px;
-            font-size:12px;
-            text-decoration:none;
-            color:white;
-            display:inline-block;
-        }
+	/* REVOKE ICON */
 
-        .status-downloaded{
-            background:#f39c12;
-        }
+	.revoke-icon{
+		display:inline-flex;
+		align-items:center;
+		justify-content:center;
+		width:34px;
+		height:34px;
+		border-radius:6px;
+		background:#e74c3c;
+		color:white;
+		text-decoration:none;
+		font-size:16px;
+		transition:0.2s;
+	}
 
-        .status-activated{
-            background:#27ae60;
-        }
+	.revoke-icon:hover{
+		background:#c0392b;
+		transform:scale(1.1);
+	}
 
-        .status-revoked{
-            background:#e74c3c;
-        }
+</style>
 
-        /* ICON BUTTON */
-
-        .revoke-icon{
-            display:inline-flex;
-            align-items:center;
-            justify-content:center;
-            width:34px;
-            height:34px;
-            border-radius:6px;
-            background:#e74c3c;
-            color:white;
-            text-decoration:none;
-            font-size:16px;
-            transition:0.2s;
-        }
-
-        /* hover effect */
-
-        .revoke-icon:hover{
-            background:#c0392b;
-            transform:scale(1.1);
-        }
-
-        .table-container{
-            width:100%;
-            overflow-x:auto;
-        }
-
-        @media (max-width:768px){
-
-            .form-row{
-                flex-direction:column;
-                gap:15px;
-            }
-
-            .form-group{
-                width:100%;
-            }
-
-            .btn-group{
-                flex-direction:column;
-            }
-
-            button{
-                width:100%;
-            }
-
-        }
-
-	</style>
-
-</head>
-
-
-<body>
 
 <div class="container">
 
@@ -195,67 +144,72 @@
 
 	<div class="card">
 
-        <h2>Student Documents</h2>
+		<h2>Student Documents</h2>
 
-        <form action="{{ route('documents.create') }}" method="GET">
+		<form action="{{ route('documents.create') }}" method="GET">
 
-            <div class="form-row">
+			<div class="form-row">
 
-                <div class="form-group">
+				<div class="form-group">
 
-                    <label>Student Type</label>
+					<label>Student Type</label>
 
-                    <div class="select-box">
-                        <select id="student_type" name="student_type">
+					<div class="select-box">
 
-                            <option value="UG">UG</option>
-                            <option value="UG-SEPARA">UG SEPARA</option>
-                            <option value="PG">PG</option>
+						<select id="student_type" name="student_type">
 
-                        </select>
-                    </div>
+							<option value="UG">UG</option>
+							<option value="UG-SEPARA">UG SEPARA</option>
+							<option value="PG">PG</option>
 
-                </div>
+						</select>
 
+					</div>
 
-                <div class="form-group">
-
-                    <label>Document Type</label>
-
-                    <div class="select-box">
-                        <select id="document_type" name="document_type">
-
-                            <option value="TR">Transcript</option>
-                            <option value="SJ">Certificate</option>
-                            <option value="CR" style="display:none;">Professional Certificate</option>
-
-                        </select>
-                    </div>
-
-                </div>
+				</div>
 
 
-                <div class="form-group" style="justify-content:flex-end;">
+				<div class="form-group">
 
-                    <button type="submit">Submit</button>
+					<label>Document Type</label>
 
-                </div>
+					<div class="select-box">
 
-            </div>
+						<select id="document_type" name="document_type">
 
-        </form>
+							<option value="TR">Transcript</option>
+							<option value="SJ">Certificate</option>
+							<option value="CR" style="display:none;">Professional Certificate</option>
 
-    </div>
+						</select>
+
+					</div>
+
+				</div>
 
 
+				<div class="form-group" style="justify-content:flex-end;">
 
-	<!-- ACTIVATE / REVOKE BUTTONS -->
+					<button type="submit">
+						Submit
+					</button>
+
+				</div>
+
+			</div>
+
+		</form>
+
+	</div>
+
+
+	<!-- ACTIVATE / REVOKE -->
 
 	<div class="card">
 
 		<div class="btn-group">
 
-			<form action="" method="POST">
+			<form method="POST">
 
 				@csrf
 
@@ -266,7 +220,7 @@
 			</form>
 
 
-			<form action="" method="POST">
+			<form method="POST">
 
 				@csrf
 
@@ -283,13 +237,11 @@
 	</div>
 
 
-
 	@if($documents->isNotEmpty())
 
 	<div class="card">
 
-		<div class="table-container">
-        <table id="documentsTable" class="display">
+		<table id="documentsTable" class="display" style="width:100%">
 
 			<thead>
 
@@ -315,60 +267,64 @@
 
 					<td>{{ $row->name }}</td>
 					<td>{{ $row->batch_id }}</td>
+
 					<td>
-                        @if($row->status == "DOWNLOADED")
+						@if($row->status == "PENDING")
 
-                            <span class="status-badge status-downloaded">
-                                DOWNLOADED
-                            </span>
+							<span class="status-badge status-pending">
+								PENDING
+							</span>
 
-                        @endif
+						@endif
+
+						@if($row->status == "DOWNLOADED")
+
+							<span class="status-badge status-downloaded">
+								DOWNLOADED
+							</span>
+
+						@endif
 
 
-                        @if($row->status == "ACTIVATED")
+						@if($row->status == "ACTIVATED")
 
-                            <span class="status-badge status-activated">
-                                ACTIVATED
-                            </span>
+							<span class="status-badge status-activated">
+								ACTIVATED
+							</span>
 
-                        @endif
+						@endif
 
 
-                        @if($row->status == "REVOKED")
+						@if($row->status == "REVOKED")
 
-                            <span class="status-badge status-revoked">
-                                REVOKED
-                            </span>
+							<span class="status-badge status-revoked">
+								REVOKED
+							</span>
 
-                        @endif
+						@endif
 
-                    </td>
+					</td>
+
 					<td>{{ $row->created_at }}</td>
 					<td>{{ $row->updated_at }}</td>
 
+
 					<td>
-                        @if ($row->status == "DOWNLOADED")
 
-                            <a href="" class="action-btn activate-btn">
-                                Activate
-                            </a>
+						@if ($row->status == "ACTIVATED")
 
-                        @endif
+						<a href=""
+							class="revoke-icon"
+							title="Revoke Document"
+							onclick="return confirm('Are you sure you want to revoke this document?')">
 
+							&#10006;
 
-                        @if ($row->status == "ACTIVATED")
+						</a>
 
-                            <a href=""
-                                class="revoke-icon"
-                                title="Revoke Document"
-                                onclick="return confirm('Are you sure you want to revoke this document?')">
+						@endif
 
-                                    &#10006;
-                            </a>
-
-                        @endif
-
-                    </td>
+					</td>
 
 				</tr>
 
@@ -377,7 +333,6 @@
 			</tbody>
 
 		</table>
-        </div>
 
 	</div>
 
@@ -386,13 +341,10 @@
 
 </div>
 
+@endsection
 
 
-<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-
-<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-
-
+@push('scripts')
 
 <script>
 
@@ -423,6 +375,4 @@
 
 </script>
 
-
-</body>
-</html>
+@endpush
