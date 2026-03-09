@@ -29,15 +29,15 @@ class DocumentController extends Controller
 
         $cleaned_output = $this->selectDataProcess($selection,$running_number);
 
-        // foreach ($cleaned_output as $row) {
-        //     $payload = [
-        //         'document_name' => $row['ID'],
-        //         'row' => $row,
-        //         'certus_api_key' => $user->certus_api_key,
-        //         'issuer' => $user->issuer
-        //     ];
-        //     GenerateDocumentJob::dispatch($payload)->onQueue('generate');
-        // }
+        foreach ($cleaned_output as $row) {
+            $payload = [
+                'document_name' => $row['ID'],
+                'row' => $row,
+                'certus_api_key' => $user->certus_api_key,
+                'issuer' => $user->issuer
+            ];
+            GenerateDocumentJob::dispatch($payload)->onQueue('generate');
+        }
 
         DB::table('running_numbers')->where('student_type',$running_number->student_type)
         ->where('document_type',$running_number->document_type)
@@ -47,8 +47,8 @@ class DocumentController extends Controller
             'updated_at' => now()
         ]);
 
-        // return back();
-        return view('documents.create', compact('selection','cleaned_output','running_number'));
+        return back();
+        // return view('documents.create', compact('selection','cleaned_output','running_number'));
     }
 
     protected function selectDataProcess($selection,$running_number) {
