@@ -29,29 +29,29 @@ class DocumentController extends Controller
 
         list($cleaned_output,$template) = $this->selectDataProcess($selection,$running_number);
 
-        // if (!empty($cleaned_output) || $cleaned_output != null) {
-        //     foreach ($cleaned_output as $row) {
-        //         $payload = [
-        //             'document_name' => $row['ID'],
-        //             'row' => $row,
-        //             'certus_api_key' => $user->certus_api_key,
-        //             'issuer' => $user->issuer,
-        //             'template' => $template
-        //         ];
-        //         GenerateDocumentJob::dispatch($payload)->onQueue('generate');
-        //     }
+        if (!empty($cleaned_output) || $cleaned_output != null) {
+            foreach ($cleaned_output as $row) {
+                $payload = [
+                    'document_name' => $row['ID'],
+                    'row' => $row,
+                    'certus_api_key' => $user->certus_api_key,
+                    'issuer' => $user->issuer,
+                    'template' => $template
+                ];
+                GenerateDocumentJob::dispatch($payload)->onQueue('generate');
+            }
 
-        //     DB::table('running_numbers')->where('student_type',$running_number->student_type)
-        //     ->where('document_type',$running_number->document_type)
-        //     ->where('year',$running_number->year)
-        //     ->update([
-        //         'current_number' => $running_number->current_number,
-        //         'updated_at' => now()
-        //     ]);
-        // }
+            DB::table('running_numbers')->where('student_type',$running_number->student_type)
+            ->where('document_type',$running_number->document_type)
+            ->where('year',$running_number->year)
+            ->update([
+                'current_number' => $running_number->current_number,
+                'updated_at' => now()
+            ]);
+        }
 
-        // return back();
-        return view('documents.create', compact('selection','cleaned_output','running_number','template'));
+        return back();
+        // return view('documents.create', compact('selection','cleaned_output','running_number','template'));
     }
 
     protected function selectDataProcess($selection,$running_number) {
@@ -89,11 +89,11 @@ class DocumentController extends Controller
                 $template = 'lembahsarisdnbhd5QW0M9';
                 $initial_column_selection = [
                     DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"),
-                    "NOMATRIK AS NOMBOR MATRIK/STUDENT ID NUMBER", "NAMA AS NAMA/NAME", "NAMA_PROGRAM AS PROGRAM",
-                    "PROG_NAME AS PROGRAMME", "KELAS_IJAZAH_BM AS KELAS IJAZAH", "KELAS_IJAZAH_BI AS DEGREE CLASS",
-                    "NamaTarikh_BM AS TARIKH", "NamaTarikh_BI AS DATE", "NOKP AS NOMBOR IC/PASSPORT / IC/PASSPORT NUMBER"
+                    "NAMA AS NAMA/NAME", "NOMATRIK AS NOMBOR MATRIK/STUDENT ID NUMBER", "NOKP AS NOMBOR IC/PASSPORT / IC/PASSPORT NUMBER",
+                    "NAMA_PROGRAM AS PROGRAM", "KELAS_IJAZAH_BM AS KELAS IJAZAH", "NamaTarikh_BM AS TARIKH SENAT","PROG_NAME AS PROGRAMME",
+                    "KELAS_IJAZAH_BI AS DEGREE CLASS", "NamaTarikh_BI AS SENATE DATE"
                 ];
-                $output = $this->queryCertificateData('ug_sijil_data',$initial_column_selection);
+                $output = $this->queryCertificateData('ug_sijil_data',$initial_column_selection, $running_number);
                 break;
             case 'UG_CR':
                 return [];
@@ -128,24 +128,29 @@ class DocumentController extends Controller
         ->values();
     }
 
-    protected function queryCertificateData($table_name,$column_selection) {
+    protected function queryCertificateData($table_name,$column_selection, $running_number) {
         return DB::table($table_name)->select($column_selection)->get()->map(function ($row) {
             return (array) $row;
         })
-        ->map(function ($row) {
+        ->map(function ($row) use ($running_number) {
         // Rename one key
         $newRow = [];
         foreach ($row as $key => $value) {
             if ($key == "SERIAL_NUMBER") {
-                $newRow['NOMBOR SIRI/SERIAL NUMBER'] = $row[$key];
+                $running_number->current_number++;
+                $newRow['NOMBOR SIRI/SERIAL NUMBER'] = $running_number->prefix . str_pad($running_number->current_number,$running_number->leading_zeroes,"0",STR_PAD_LEFT);;
             } elseif ($key == "KELAS IJAZAH" || $key == "DEGREE CLASS") {
                 if ($row[$key] == "" || $row[$key] == null) {
                     $newRow[$key . "@unsecured"] = $row[$key];
+                } else {
+                    $newRow[$key] = $row[$key];
                 }
             }else {
                 $newRow[$key] = $row[$key];
             }
         }
+
+        $newRow['ID'] = $newRow['NOMBOR MATRIK/STUDENT ID NUMBER'] . "_CR_" . $newRow['NOMBOR SIRI/SERIAL NUMBER'];
         return $newRow;
         })
         ->toArray();
