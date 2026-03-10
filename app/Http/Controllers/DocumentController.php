@@ -22,6 +22,7 @@ class DocumentController extends Controller
     public function createDocuments(Request $request) {
         $user = Auth::user();
         $selection = $request['student_type'] . "_" . $request['document_type'];
+        $student_type = $request['student_type'];
         $running_number = DB::table('running_numbers')
             ->where('student_type',$request['student_type'])
             ->where('document_type',$request['document_type'])
@@ -31,7 +32,9 @@ class DocumentController extends Controller
 
         if (!empty($cleaned_output) || $cleaned_output != null) {
             foreach ($cleaned_output as $row) {
+                $doc = Document::create(['name' => $row['ID'],'student_type' => $student_type]);
                 $payload = [
+                    'id' => $doc->id,
                     'document_name' => $row['ID'],
                     'row' => $row,
                     'certus_api_key' => $user->certus_api_key,
@@ -51,7 +54,7 @@ class DocumentController extends Controller
         }
 
         return back();
-        // return view('documents.create', compact('selection','cleaned_output','running_number','template'));
+        // return view('documents.create', compact('selection','cleaned_output','running_number','template','student_type'));
     }
 
     protected function selectDataProcess($selection,$running_number) {
@@ -150,7 +153,7 @@ class DocumentController extends Controller
             }
         }
 
-        $newRow['ID'] = $newRow['NOMBOR MATRIK/STUDENT ID NUMBER'] . "_CR_" . $newRow['NOMBOR SIRI/SERIAL NUMBER'];
+        $newRow['ID'] = $newRow['NOMBOR MATRIK/STUDENT ID NUMBER'] . "_SJ_" . $newRow['NOMBOR SIRI/SERIAL NUMBER'];
         return $newRow;
         })
         ->toArray();

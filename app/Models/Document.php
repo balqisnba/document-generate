@@ -13,7 +13,8 @@ class Document extends Model
 
     protected $fillable = [
         'name',
-        'batch_id'
+        'batch_id',
+        'student_type'
     ];
 
     protected static function booted()
