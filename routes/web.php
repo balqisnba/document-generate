@@ -18,6 +18,8 @@ use App\Http\Controllers\DashboardController;
 
 Route::get('/', function () {return view('welcome');})->name('landing');
 
+Route::get('/register', [UserController::class,'showRegister'])->name('showregister');
+Route::post('/register', [UserController::class,'register'])->name('register');
 Route::get('/login', [UserController::class,'showLogin'])->name('showlogin');
 Route::post('/login', [UserController::class,'login'])->name('login');
 Route::post('/logout', [UserController::class,'logout'])->name('logout');

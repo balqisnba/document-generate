@@ -7,6 +7,14 @@ use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
+    public function showRegister() {
+        return view("user.register");
+    }
+
+    public function register(Request $request) {
+        return;
+    }
+
     public function showLogin() {
         return view('user.login');
     }
