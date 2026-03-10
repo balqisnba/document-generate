@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RolesController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -25,3 +27,4 @@ Route::post('/logout', [UserController::class,'logout'])->name('logout');
 Route::get('/documents', [DocumentController::class, 'getDocuments'])->name('documents.show');
 Route::get('/documents/create', [DocumentController::class, 'createDocuments'])->name('documents.create');
 Route::get('/dashboard', [DashboardController::class,'index'])->name('dashboard.index');
+Route::get('/roles', [RolesController::class,'index'])->name('roles.index');
