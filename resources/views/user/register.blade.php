@@ -19,7 +19,7 @@
         <br>
 
         <label for="certus_api_key">CERTUS API Key:</label>
-        <input name="certus_api_key" type="password" required>
+        <input name="certus_api_key" type="text" required>
         <br>
 
         <button type="submit">Log In</button>
@@ -27,6 +27,7 @@
 
     @if(session('error'))
         <h1>{{ session('error') }}</h1>
+        <h1>{{ session('message') }}</h1>
     @endif
 
 </body>
