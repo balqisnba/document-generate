@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Document;
+use App\Jobs\GenerateDocumentJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -19,21 +20,47 @@ class DocumentController extends Controller
     }
 
     public function createDocuments(Request $request) {
+        $user = Auth::user();
         $selection = $request['student_type'] . "_" . $request['document_type'];
         $running_number = DB::table('running_numbers')
             ->where('student_type',$request['student_type'])
             ->where('document_type',$request['document_type'])
             ->first();
 
-        $cleaned_output = $this->selectDataProcess($selection,$running_number);
-        return view('documents.create', compact('selection','cleaned_output','running_number'));
+        list($cleaned_output,$template) = $this->selectDataProcess($selection,$running_number);
+
+        if (!empty($cleaned_output) || $cleaned_output != null) {
+            foreach ($cleaned_output as $row) {
+                $payload = [
+                    'document_name' => $row['ID'],
+                    'row' => $row,
+                    'certus_api_key' => $user->certus_api_key,
+                    'issuer' => $user->issuer,
+                    'template' => $template
+                ];
+                GenerateDocumentJob::dispatch($payload)->onQueue('generate');
+            }
+
+            DB::table('running_numbers')->where('student_type',$running_number->student_type)
+            ->where('document_type',$running_number->document_type)
+            ->where('year',$running_number->year)
+            ->update([
+                'current_number' => $running_number->current_number,
+                'updated_at' => now()
+            ]);
+        }
+
+        return back();
+        // return view('documents.create', compact('selection','cleaned_output','running_number','template'));
     }
 
     protected function selectDataProcess($selection,$running_number) {
         $output = null;
+        $template = null;
             
         switch($selection) {
             case 'UG_TR':
+                $template = 'lembahsarisdnbhd9Q26Q7';
                 $initial_column_selection = [
                     DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"), 'SESI_KONVO AS CONVO_SESSION','KOD_FAKULTI AS FACULTY_CODE', 'FAKULTI AS FACULTY',
                     'KOD_PROGRAM AS PROGRAMME_CODE', 'PROGRAM AS PROGRAMME', 'NAMA AS NAME', 'NOMATRIK AS STUDENT_ID_NUMBER', 'NOKP AS IC/PASSPORT_NUMBER',
@@ -51,13 +78,25 @@ class DocumentController extends Controller
                     DB::raw("CONCAT_WS('|',KURSUS,STATUS_UM_UG,KREDIT,MATANILAI) AS COURSE_INFORMATION")];
                 
                 $output = $this->queryTranscriptData('ug_transcript_data',$initial_column_selection);
+                if ($output->isEmpty()) {
+                    return [];
+                }
                 $output = $this->RowAdjustmentsUGTR($output,$running_number);
                 $output = $this->getTotalPages($output);
                 $output = $this->certusUGTranscriptDataFormat($output);
                 break;
             case 'UG_SJ':
+                $template = 'lembahsarisdnbhd5QW0M9';
+                $initial_column_selection = [
+                    DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"),
+                    "NAMA AS NAMA/NAME", "NOMATRIK AS NOMBOR MATRIK/STUDENT ID NUMBER", "NOKP AS NOMBOR IC/PASSPORT / IC/PASSPORT NUMBER",
+                    "NAMA_PROGRAM AS PROGRAM", "KELAS_IJAZAH_BM AS KELAS IJAZAH", "NamaTarikh_BM AS TARIKH SENAT","PROG_NAME AS PROGRAMME",
+                    "KELAS_IJAZAH_BI AS DEGREE CLASS", "NamaTarikh_BI AS SENATE DATE"
+                ];
+                $output = $this->queryCertificateData('ug_sijil_data',$initial_column_selection, $running_number);
                 break;
             case 'UG_CR':
+                return [];
                 break;
             case 'UG-SEPARA_TR':
                 break;
@@ -69,7 +108,7 @@ class DocumentController extends Controller
                 break;
             default:
         }
-        return $output;
+        return [$output,$template];
     }
 
     protected function queryTranscriptData($table_name,$column_selection) {
@@ -89,8 +128,32 @@ class DocumentController extends Controller
         ->values();
     }
 
-    protected function queryCertificateData($table_name,$column_selection) {
-        return DB::table($table_name)->select($column_selection)->get();
+    protected function queryCertificateData($table_name,$column_selection, $running_number) {
+        return DB::table($table_name)->select($column_selection)->get()->map(function ($row) {
+            return (array) $row;
+        })
+        ->map(function ($row) use ($running_number) {
+        // Rename one key
+        $newRow = [];
+        foreach ($row as $key => $value) {
+            if ($key == "SERIAL_NUMBER") {
+                $running_number->current_number++;
+                $newRow['NOMBOR SIRI/SERIAL NUMBER'] = $running_number->prefix . str_pad($running_number->current_number,$running_number->leading_zeroes,"0",STR_PAD_LEFT);;
+            } elseif ($key == "KELAS IJAZAH" || $key == "DEGREE CLASS") {
+                if ($row[$key] == "" || $row[$key] == null) {
+                    $newRow[$key . "@unsecured"] = $row[$key];
+                } else {
+                    $newRow[$key] = $row[$key];
+                }
+            }else {
+                $newRow[$key] = $row[$key];
+            }
+        }
+
+        $newRow['ID'] = $newRow['NOMBOR MATRIK/STUDENT ID NUMBER'] . "_CR_" . $newRow['NOMBOR SIRI/SERIAL NUMBER'];
+        return $newRow;
+        })
+        ->toArray();
     }
 
     protected function RowAdjustmentsUGTR($query,$running_number) {

@@ -24,7 +24,7 @@ Route::get('/login', [UserController::class,'showLogin'])->name('showlogin');
 Route::post('/login', [UserController::class,'login'])->name('login');
 Route::post('/logout', [UserController::class,'logout'])->name('logout');
 
-Route::get('/documents', [DocumentController::class, 'getDocuments'])->name('documents.show');
-Route::get('/documents/create', [DocumentController::class, 'createDocuments'])->name('documents.create');
+Route::get('/documents', [DocumentController::class, 'getDocuments'])->name('documents.show')->middleware('auth');
+Route::get('/documents/create', [DocumentController::class, 'createDocuments'])->name('documents.create')->middleware('auth');
 Route::get('/dashboard', [DashboardController::class,'index'])->name('dashboard.index');
 Route::get('/roles', [RolesController::class,'index'])->name('roles.index');
