@@ -1,0 +1,31 @@
+# Dependency directories
+/vendor
+/node_modules
+
+# Version control
+.git
+.gitignore
+
+# Environment & config
+.env
+*.log
+
+# Laravel cache & compiled files
+/storage/logs
+/storage/framework/cache
+/storage/framework/sessions
+/storage/framework/views
+
+# Build artifacts
+/public/storage
+/public/hot
+/public/mix-manifest.json
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+*.swp
+
+# Docker build files
+Dockerfile
+.dockerignore
