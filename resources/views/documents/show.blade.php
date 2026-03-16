@@ -9,6 +9,10 @@
 		margin:auto;
 	}
 
+	table{
+		font-size:14px;
+	}
+
 	/* CARD */
 
 	.card{
@@ -31,7 +35,7 @@
 	.form-group{
 		display:flex;
 		flex-direction:column;
-		width:260px;
+		width:215px;
 	}
 
 	label{
@@ -120,20 +124,53 @@
 		display:inline-flex;
 		align-items:center;
 		justify-content:center;
-		width:34px;
-		height:34px;
-		border-radius:6px;
+		width:25px;
+		height:25px;
+		border-radius:5px;
 		background:#e74c3c;
 		color:white;
 		text-decoration:none;
-		font-size:16px;
+		font-size:12px;
 		transition:0.2s;
+		border:1.5px solid #8f5206;
 	}
 
 	.revoke-icon:hover{
 		background:#c0392b;
 		transform:scale(1.1);
 	}
+
+	/* CANCEL ICON */
+
+	.cancel-icon{
+		display:inline-flex;
+		align-items:center;
+		justify-content:center;
+		width:25px;
+		height:25px;
+		border-radius:5px;
+		background:#f39c12;
+		color:white;
+		text-decoration:none;
+		font-size:12px;
+		transition:0.2s;
+		border:1.5px solid #8f5206;
+	}
+
+	.cancel-icon:hover{
+		background:#d68910;
+		transform:scale(1.1);
+	}
+
+	#statusFilter,
+	#fromDate,
+	#toDate{
+		padding:8px;
+		border-radius:6px;
+		border:1px solid #ccc;
+		font-size:13px;
+	}
+
 
 </style>
 
@@ -236,6 +273,39 @@
 
 	</div>
 
+	
+	<div class="form-row">
+
+		<div class="form-group">
+			<label>Status</label>
+			<div class="select-box">
+				<select id="statusFilter">
+					<option value="">All</option>
+					<option value="PENDING">Pending</option>
+					<option value="DOWNLOADED">Downloaded</option>
+					<option value="ACTIVATED">Activated</option>
+					<option value="REVOKED">Revoked</option>
+				</select>
+			</div>
+		</div>
+
+		<div class="form-group">
+			<label>From Date</label>
+			<input type="date" id="fromDate">
+		</div>
+
+		<div class="form-group">
+			<label>To Date</label>
+			<input type="date" id="toDate">
+		</div>
+
+		<div class="form-group" style="justify-content:flex-end">
+			<button type="button" id="applyFilter">
+				Apply Filter
+			</button>
+		</div>
+
+	</div>
 
 	@if($documents->isNotEmpty())
 
@@ -322,6 +392,17 @@
 
 						</a>
 
+						@elseif ($row->status == "PENDING" || $row->status == "DOWNLOADED")
+
+							<a href=""
+								class="cancel-icon"
+								title="Cancel Document">
+
+								
+								&#10005;
+
+							</a>
+
 						@endif
 
 					</td>
@@ -350,18 +431,68 @@
 
 	$(document).ready(function(){
 
+<<<<<<< documents-wanmuhammad
 		const dt = $('#documentsTable').DataTable({
+=======
+		let table = $('#documentsTable').DataTable({
+>>>>>>> main
 			pageLength:10,
 			lengthMenu:[5,10,25,50],
 			ordering:true,
 			searching:true
 		});
 
+<<<<<<< documents-wanmuhammad
 		dt.on('search.dt', function () {
 			$('#quickSearch').val(dt.search());
 		});
 	});
+=======
+>>>>>>> main
 
+		/* DATE RANGE FILTER FUNCTION */
+
+		$.fn.dataTable.ext.search.push(function(settings, data){
+
+			let min = $('#fromDate').val();
+			let max = $('#toDate').val();
+			let created = data[3]; // CREATED AT column
+
+			if(!created) return true;
+
+			let createdDate = new Date(created.replace(" ", "T"));
+
+			if(
+				(!min && !max) ||
+				(!min && createdDate >= new Date(min)) ||
+				(!max && createdDate <= new Date(max)) ||
+				(createdDate >= new Date(min) && createdDate <= new Date(max))
+			){
+				return true;
+			}
+
+			return false;
+
+		});
+
+
+		/* APPLY FILTER BUTTON */
+
+		$('#applyFilter').click(function(){
+
+			let status = $('#statusFilter').val();
+
+			if(status === ""){
+				table.column(2).search('');
+			}else{
+				table.column(2).search(status);
+			}
+
+			table.draw();
+
+		});
+
+	});
 
 	document.getElementById('student_type').addEventListener('change', function(){
 

@@ -102,6 +102,11 @@
 			&#128196; Student Documents
 		</a>
 
+		<a href="{{ route('roles.index') }}"
+			class="sidebar-link {{ request()->routeIs('roles.*') ? 'active' : '' }}">
+			&#128100; Roles
+		</a>
+
 	</div>
 
 
