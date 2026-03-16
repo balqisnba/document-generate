@@ -246,7 +246,7 @@
 
 		<div class="btn-group">
 
-			<form method="POST">
+			<form action="{{ route('documents.activate') }}" method="POST">
 
 				@csrf
 
@@ -257,14 +257,14 @@
 			</form>
 
 
-			<form method="POST">
+			<form action="{{ route('documents.revoke') }}" method="POST">
 
 				@csrf
 
-				<input type="hidden" name="quickSearch" value="{{ request('quickSearch') }}">
+				<input type="hidden" name="quickSearch" id="quickSearch">
 
 				<button type="submit">
-					Revoke All Documents
+					Revoke Selected Documents
 				</button>
 
 			</form>
@@ -431,13 +431,24 @@
 
 	$(document).ready(function(){
 
+<<<<<<< documents-wanmuhammad
+		const dt = $('#documentsTable').DataTable({
+=======
 		let table = $('#documentsTable').DataTable({
+>>>>>>> main
 			pageLength:10,
 			lengthMenu:[5,10,25,50],
 			ordering:true,
 			searching:true
 		});
 
+<<<<<<< documents-wanmuhammad
+		dt.on('search.dt', function () {
+			$('#quickSearch').val(dt.search());
+		});
+	});
+=======
+>>>>>>> main
 
 		/* DATE RANGE FILTER FUNCTION */
 

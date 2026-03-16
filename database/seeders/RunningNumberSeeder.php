@@ -21,12 +21,27 @@ class RunningNumberSeeder extends Seeder
             'year' => 2025,
             'current_number' => 0,
             'leading_zeroes' => 5
-        ]);
-
-        DB::table('running_numbers')->insert([
+        ],
+        [
             'student_type' => 'UG',
             'document_type' => 'SJ',
             'prefix' => 'UG',
+            'year' => 2025,
+            'current_number' => 0,
+            'leading_zeroes' => 4
+        ],
+        [
+            'student_type' => 'PG',
+            'document_type' => 'TR',
+            'prefix' => 'PG',
+            'year' => 2025,
+            'current_number' => 0,
+            'leading_zeroes' => 5
+        ],
+        [
+            'student_type' => 'PG',
+            'document_type' => 'SJ',
+            'prefix' => 'PG',
             'year' => 2025,
             'current_number' => 0,
             'leading_zeroes' => 4

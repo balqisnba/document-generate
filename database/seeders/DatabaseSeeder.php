@@ -22,9 +22,11 @@ class DatabaseSeeder extends Seeder
 
         DB::table('users')->truncate();
         DB::table('running_numbers')->truncate();
+        DB::table('roles')->truncate();
         $this->call([
             UsersTableSeeder::class,
-            RunningNumberSeeder::class
+            RunningNumberSeeder::class,
+            RoleSeeder::class
     ]);
 
     }
