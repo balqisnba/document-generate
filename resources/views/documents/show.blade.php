@@ -431,24 +431,16 @@
 
 	$(document).ready(function(){
 
-<<<<<<< documents-wanmuhammad
-		const dt = $('#documentsTable').DataTable({
-=======
 		let table = $('#documentsTable').DataTable({
->>>>>>> main
 			pageLength:10,
 			lengthMenu:[5,10,25,50],
 			ordering:true,
 			searching:true
 		});
 
-<<<<<<< documents-wanmuhammad
-		dt.on('search.dt', function () {
-			$('#quickSearch').val(dt.search());
+		table.on('search.dt', function () {
+			$('#quickSearch').val(table.search());
 		});
-	});
-=======
->>>>>>> main
 
 		/* DATE RANGE FILTER FUNCTION */
 
