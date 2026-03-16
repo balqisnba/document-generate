@@ -26,4 +26,5 @@ Route::post('/logout', [UserController::class,'logout'])->name('logout');
 
 Route::get('/documents', [DocumentController::class, 'getDocuments'])->name('documents.show')->middleware('auth');
 Route::get('/documents/create', [DocumentController::class, 'createDocuments'])->name('documents.create')->middleware('auth');
+Route::post('/documents/activate', [DocumentController::class, 'activateDocuments'])->name('documents.activate')->middleware('auth');
 Route::get('/dashboard', [DashboardController::class,'index'])->name('dashboard.index');

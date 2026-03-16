@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Document;
 use App\Jobs\GenerateDocumentJob;
+use App\Jobs\ActivateDocumentJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -168,7 +169,22 @@ class DocumentController extends Controller
     }
 
     public function activateDocuments(Request $request) {
-        
+        $user = Auth::user();
+        $documents = Document::where('status','DOWNLOADED')->get('batch_id')->toArray();
+
+        if (!empty($documents)) {
+            foreach ($documents as $key => $value) {
+                ActivateDocumentJob::dispatch([
+                    "issuer" => $user->issuer,
+                    "certus_api_key" => $user->certus_api_key,
+                    "batch_id" => $value['batch_id']
+                ])->onQueue('activate');
+            }
+
+            return back()->with('success', 'All Documents activated successfully!');
+        }
+
+        return back();
     }
 
     protected function RowAdjustmentsUGTR($query,$running_number) {

@@ -209,7 +209,7 @@
 
 		<div class="btn-group">
 
-			<form method="POST">
+			<form action="{{ route('documents.activate') }}" method="POST">
 
 				@csrf
 
