@@ -108,6 +108,14 @@ class DocumentController extends Controller
             case 'PG_TR':
                 break;
             case 'PG_SJ':
+                $template = 'lembahsarisdnbhd5QW0M9';
+                $initial_column_selection = [
+                    DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"),
+                    "NAMA AS NAMA/NAME", "NOMATRIK AS NOMBOR MATRIK/STUDENT ID NUMBER", "ic AS NOMBOR IC/PASSPORT / IC/PASSPORT NUMBER",
+                    "PROGRAMBM AS PROGRAM", "KELASBM AS KELAS IJAZAH", "TkhSenatBM AS TARIKH SENAT","PROGRAMBI AS PROGRAMME",
+                    "KELASBI AS DEGREE CLASS", "TARIKHSENATBI AS SENATE DATE"
+                ];
+                $output = $this->queryCertificateData('pg_sijil_data',$initial_column_selection, $running_number);
                 break;
             default:
         }
@@ -157,6 +165,10 @@ class DocumentController extends Controller
         return $newRow;
         })
         ->toArray();
+    }
+
+    public function activateDocuments(Request $request) {
+        
     }
 
     protected function RowAdjustmentsUGTR($query,$running_number) {
