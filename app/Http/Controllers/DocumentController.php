@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Document;
 use App\Jobs\GenerateDocumentJob;
 use App\Jobs\ActivateDocumentJob;
+use App\Jobs\RevokeDocumentJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -182,6 +183,29 @@ class DocumentController extends Controller
             }
 
             return back()->with('success', 'All Documents activated successfully!');
+        }
+
+        return back();
+    }
+
+    protected function revokeDocuments(Request $request) {
+        $user = Auth::user();
+        $documents = Document::where('status','ACTIVATED')
+        ->where('name','LIKE','%' . $request->quickSearch . '%')->get(['name','batch_id'])->toArray();
+        $count = 0;
+        
+        if (!empty($documents)) {
+            foreach($documents as $doc) {
+                $count++;
+                RevokeDocumentJob::dispatch([
+                        "issuer" => $user->issuer,
+                        "certus_api_key" => $user->certus_api_key,
+                        "batch_id" => $doc['batch_id'],
+                        "name" => [$doc['name']]
+                    ])->onQueue('revoke');
+            }
+
+            return back()->with('success', 'All Documents revoked successfully!');
         }
 
         return back();

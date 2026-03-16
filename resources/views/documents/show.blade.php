@@ -220,14 +220,14 @@
 			</form>
 
 
-			<form method="POST">
+			<form action="{{ route('documents.revoke') }}" method="POST">
 
 				@csrf
 
-				<input type="hidden" name="quickSearch" value="{{ request('quickSearch') }}">
+				<input type="hidden" name="quickSearch" id="quickSearch">
 
 				<button type="submit">
-					Revoke All Documents
+					Revoke Selected Documents
 				</button>
 
 			</form>
@@ -350,13 +350,16 @@
 
 	$(document).ready(function(){
 
-		$('#documentsTable').DataTable({
+		const dt = $('#documentsTable').DataTable({
 			pageLength:10,
 			lengthMenu:[5,10,25,50],
 			ordering:true,
 			searching:true
 		});
 
+		dt.on('search.dt', function () {
+			$('#quickSearch').val(dt.search());
+		});
 	});
 
 
