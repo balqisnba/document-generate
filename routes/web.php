@@ -28,11 +28,7 @@ Route::post('/logout', [UserController::class,'logout'])->name('logout');
 
 Route::get('/documents', [DocumentController::class, 'getDocuments'])->name('documents.show')->middleware('auth');
 Route::get('/documents/create', [DocumentController::class, 'createDocuments'])->name('documents.create')->middleware('auth');
-<<<<<<< documents-wanmuhammad
 Route::post('/documents/activate', [DocumentController::class, 'activateDocuments'])->name('documents.activate')->middleware('auth');
 Route::post('/documents/revoke', [DocumentController::class, 'revokeDocuments'])->name('documents.revoke')->middleware('auth');
 Route::get('/dashboard', [DashboardController::class,'index'])->name('dashboard.index');
-=======
-Route::get('/dashboard', [DashboardController::class,'index'])->name('dashboard.index');
 Route::get('/roles', [RolesController::class,'index'])->name('roles.index');
->>>>>>> main
