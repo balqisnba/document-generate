@@ -11,6 +11,8 @@ use App\Jobs\RevokeDocumentJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Jobs\BeginProcessJob;
+use Illuminate\Support\Facades\Http;
 
 class DocumentController extends Controller
 {
@@ -33,22 +35,32 @@ class DocumentController extends Controller
         list($cleaned_output,$template) = $this->selectDataProcess($selection,$running_number);
 
         if (!empty($cleaned_output) || $cleaned_output != null) {
-            foreach ($cleaned_output as $row) {
-                $doc = Document::create(['name' => $row['ID'],'student_type' => $student_type]);
-                $payload = [
-                    'id' => $doc->id,
-                    'document_name' => $row['ID'],
-                    'row' => $row,
-                    'certus_api_key' => $user->certus_api_key,
-                    'issuer' => $user->issuer,
-                    'template' => $template
-                ];
-                GenerateDocumentJob::dispatch($payload)->onQueue('generate');
-            }
+            $payload = [
+                'jobType' => 'generate',
+                'jobPayload' => [
+                    'user' => $user,
+                    'student_type' => $student_type,
+                    'template' => $template,
+                    'csv' => $cleaned_output
+                    ]
+            ];
+
+            BeginProcessJob::dispatch($payload)->onQueue('process');
+            // foreach ($cleaned_output as $row) {
+            //     $doc = Document::create(['name' => $row['ID'],'student_type' => $student_type]);
+            //     $payload = [
+            //         'id' => $doc->id,
+            //         'document_name' => $row['ID'],
+            //         'row' => $row,
+            //         'certus_api_key' => $user->certus_api_key,
+            //         'issuer' => $user->issuer,
+            //         'template' => $template
+            //     ];
+            //     GenerateDocumentJob::dispatch($payload)->onQueue('generate');
+            // }
 
             DB::table('running_numbers')->where('student_type',$running_number->student_type)
             ->where('document_type',$running_number->document_type)
-            ->where('year',$running_number->year)
             ->update([
                 'current_number' => $running_number->current_number,
                 'updated_at' => now()
@@ -56,7 +68,14 @@ class DocumentController extends Controller
         }
 
         return back();
-        // return view('documents.create', compact('selection','cleaned_output','running_number','template','student_type'));
+
+        // $response = Http::withHeaders([
+        //         'Authorization' => 'Bearer ' . $user->certus_api_key,
+        //         'issuer-impersonate' => $user->issuer,
+        //     ])
+        //     ->get(env('CERTUS_BASE_API_URL_INTEGRATION') . '/batches');
+
+        // return view('documents.create', compact('selection','cleaned_output','running_number','template','student_type','response'));
     }
 
     protected function selectDataProcess($selection,$running_number) {
@@ -65,7 +84,7 @@ class DocumentController extends Controller
             
         switch($selection) {
             case 'UG_TR':
-                $template = 'lembahsarisdnbhd9Q26Q7';
+                $template = 'utemKQVEMN';
                 $initial_column_selection = [
                     DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"), 'SESI_KONVO AS CONVO_SESSION','KOD_FAKULTI AS FACULTY_CODE', 'FAKULTI AS FACULTY',
                     'KOD_PROGRAM AS PROGRAMME_CODE', 'PROGRAM AS PROGRAMME', 'NAMA AS NAME', 'NOMATRIK AS STUDENT_ID_NUMBER', 'NOKP AS IC/PASSPORT_NUMBER',
@@ -91,7 +110,7 @@ class DocumentController extends Controller
                 $output = $this->certusUGTranscriptDataFormat($output);
                 break;
             case 'UG_SJ':
-                $template = 'lembahsarisdnbhd5QW0M9';
+                $template = 'utemJQ54M1';
                 $initial_column_selection = [
                     DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"),
                     "NAMA AS NAMA/NAME", "NOMATRIK AS NOMBOR MATRIK/STUDENT ID NUMBER", "NOKP AS NOMBOR IC/PASSPORT / IC/PASSPORT NUMBER",
@@ -110,7 +129,7 @@ class DocumentController extends Controller
             case 'PG_TR':
                 break;
             case 'PG_SJ':
-                $template = 'lembahsarisdnbhd5QW0M9';
+                $template = 'utemZM1ZQE';
                 $initial_column_selection = [
                     DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"),
                     "NAMA AS NAMA/NAME", "NOMATRIK AS NOMBOR MATRIK/STUDENT ID NUMBER", "ic AS NOMBOR IC/PASSPORT / IC/PASSPORT NUMBER",
