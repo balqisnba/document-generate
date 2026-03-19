@@ -149,7 +149,7 @@
 		width:25px;
 		height:25px;
 		border-radius:5px;
-		background:#f39c12;
+		background:#ff9d00;
 		color:white;
 		text-decoration:none;
 		font-size:12px;
@@ -159,6 +159,28 @@
 
 	.cancel-icon:hover{
 		background:#d68910;
+		transform:scale(1.1);
+	}
+
+	/* VIEW ICON */
+
+	.view-icon{
+		display:inline-flex;
+		align-items:center;
+		justify-content:center;
+		width:25px;
+		height:25px;
+		border-radius:5px;
+		background:#34495e;
+		color:white;
+		text-decoration:none;
+		font-size:12px;
+		transition:0.2s;
+		border:1.5px solid #2c3e50;
+	}
+
+	.view-icon:hover{
+		background:#2c3e50;
 		transform:scale(1.1);
 	}
 
@@ -239,6 +261,56 @@
 
 	</div>
 
+	<div class="card">
+
+		<h2>Upload Document</h2>
+
+		<form action="{{ route('documents.store') }}" method="POST" enctype="multipart/form-data">
+			@csrf
+
+			<div class="form-row">
+
+				<!-- Student Type Dropdown -->
+				<div class="form-group">
+					<label>Student Type</label>
+					<div class="select-box">
+						<select name="student_type">
+							<option value="UG">UG</option>
+							<option value="UG-SEPARA">UG SEPARA</option>
+							<option value="PG">PG</option>
+						</select>
+					</div>
+				</div>
+
+				<!-- Document Type Dropdown -->
+				<div class="form-group">
+					<label>Document Type</label>
+					<div class="select-box">
+						<select name="document_type">
+							<option value="TR">Transcript</option>
+							<option value="SJ">Certificate</option>
+							<option value="CR">Professional Certificate</option>
+						</select>
+					</div>
+				</div>
+
+				<!-- File Upload -->
+				<div class="form-group">
+					<label>Upload File</label>
+					<input type="file" name="document_file" required>
+				</div>
+
+				<div class="form-group" style="justify-content:flex-end;">
+					<button type="submit">
+						Upload
+					</button>
+				</div>
+
+			</div>
+
+		</form>
+
+	</div>
 
 	<!-- ACTIVATE / REVOKE -->
 
@@ -395,10 +467,17 @@
 						@elseif ($row->status == "PENDING" || $row->status == "DOWNLOADED")
 
 							<a href=""
+								class="view-icon"
+								title="View Document">
+
+								&#128065;
+
+							</a>
+
+							<a href=""
 								class="cancel-icon"
 								title="Cancel Document">
 
-								
 								&#10005;
 
 							</a>

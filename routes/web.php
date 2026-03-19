@@ -32,3 +32,4 @@ Route::post('/documents/activate', [DocumentController::class, 'activateDocument
 Route::post('/documents/revoke', [DocumentController::class, 'revokeDocuments'])->name('documents.revoke')->middleware('auth');
 Route::get('/dashboard', [DashboardController::class,'index'])->name('dashboard.index');
 Route::get('/roles', [RolesController::class,'index'])->name('roles.index');
+Route::post('/documents/store', [DocumentController::class, 'store'])->name('documents.store');
