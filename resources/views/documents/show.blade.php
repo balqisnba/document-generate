@@ -318,7 +318,7 @@
 
 		<div class="btn-group">
 
-			<form method="POST">
+			<form action="{{ route('documents.activate') }}" method="POST">
 
 				@csrf
 
@@ -329,14 +329,14 @@
 			</form>
 
 
-			<form method="POST">
+			<form action="{{ route('documents.revoke') }}" method="POST">
 
 				@csrf
 
-				<input type="hidden" name="quickSearch" value="{{ request('quickSearch') }}">
+				<input type="hidden" name="quickSearch" id="quickSearch">
 
 				<button type="submit">
-					Revoke All Documents
+					Revoke Selected Documents
 				</button>
 
 			</form>
@@ -517,6 +517,9 @@
 			searching:true
 		});
 
+		table.on('search.dt', function () {
+			$('#quickSearch').val(table.search());
+		});
 
 		/* DATE RANGE FILTER FUNCTION */
 

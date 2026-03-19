@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Document;
 use App\Jobs\GenerateDocumentJob;
+use App\Jobs\ActivateDocumentJob;
+use App\Jobs\RevokeDocumentJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -22,6 +24,7 @@ class DocumentController extends Controller
     public function createDocuments(Request $request) {
         $user = Auth::user();
         $selection = $request['student_type'] . "_" . $request['document_type'];
+        $student_type = $request['student_type'];
         $running_number = DB::table('running_numbers')
             ->where('student_type',$request['student_type'])
             ->where('document_type',$request['document_type'])
@@ -31,7 +34,9 @@ class DocumentController extends Controller
 
         if (!empty($cleaned_output) || $cleaned_output != null) {
             foreach ($cleaned_output as $row) {
+                $doc = Document::create(['name' => $row['ID'],'student_type' => $student_type]);
                 $payload = [
+                    'id' => $doc->id,
                     'document_name' => $row['ID'],
                     'row' => $row,
                     'certus_api_key' => $user->certus_api_key,
@@ -51,7 +56,7 @@ class DocumentController extends Controller
         }
 
         return back();
-        // return view('documents.create', compact('selection','cleaned_output','running_number','template'));
+        // return view('documents.create', compact('selection','cleaned_output','running_number','template','student_type'));
     }
 
     protected function selectDataProcess($selection,$running_number) {
@@ -105,6 +110,14 @@ class DocumentController extends Controller
             case 'PG_TR':
                 break;
             case 'PG_SJ':
+                $template = 'lembahsarisdnbhd5QW0M9';
+                $initial_column_selection = [
+                    DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"),
+                    "NAMA AS NAMA/NAME", "NOMATRIK AS NOMBOR MATRIK/STUDENT ID NUMBER", "ic AS NOMBOR IC/PASSPORT / IC/PASSPORT NUMBER",
+                    "PROGRAMBM AS PROGRAM", "KELASBM AS KELAS IJAZAH", "TkhSenatBM AS TARIKH SENAT","PROGRAMBI AS PROGRAMME",
+                    "KELASBI AS DEGREE CLASS", "TARIKHSENATBI AS SENATE DATE"
+                ];
+                $output = $this->queryCertificateData('pg_sijil_data',$initial_column_selection, $running_number);
                 break;
             default:
         }
@@ -150,10 +163,52 @@ class DocumentController extends Controller
             }
         }
 
-        $newRow['ID'] = $newRow['NOMBOR MATRIK/STUDENT ID NUMBER'] . "_CR_" . $newRow['NOMBOR SIRI/SERIAL NUMBER'];
+        $newRow['ID'] = $newRow['NOMBOR MATRIK/STUDENT ID NUMBER'] . "_SJ_" . $newRow['NOMBOR SIRI/SERIAL NUMBER'];
         return $newRow;
         })
         ->toArray();
+    }
+
+    public function activateDocuments(Request $request) {
+        $user = Auth::user();
+        $documents = Document::where('status','DOWNLOADED')->get('batch_id')->toArray();
+
+        if (!empty($documents)) {
+            foreach ($documents as $key => $value) {
+                ActivateDocumentJob::dispatch([
+                    "issuer" => $user->issuer,
+                    "certus_api_key" => $user->certus_api_key,
+                    "batch_id" => $value['batch_id']
+                ])->onQueue('activate');
+            }
+
+            return back()->with('success', 'All Documents activated successfully!');
+        }
+
+        return back();
+    }
+
+    protected function revokeDocuments(Request $request) {
+        $user = Auth::user();
+        $documents = Document::where('status','ACTIVATED')
+        ->where('name','LIKE','%' . $request->quickSearch . '%')->get(['name','batch_id'])->toArray();
+        $count = 0;
+        
+        if (!empty($documents)) {
+            foreach($documents as $doc) {
+                $count++;
+                RevokeDocumentJob::dispatch([
+                        "issuer" => $user->issuer,
+                        "certus_api_key" => $user->certus_api_key,
+                        "batch_id" => $doc['batch_id'],
+                        "name" => [$doc['name']]
+                    ])->onQueue('revoke');
+            }
+
+            return back()->with('success', 'All Documents revoked successfully!');
+        }
+
+        return back();
     }
 
     protected function RowAdjustmentsUGTR($query,$running_number) {

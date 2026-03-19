@@ -74,7 +74,12 @@ class GenerateDocumentJob implements ShouldQueue
 
         fclose($handle);
 
-        Document::create(['name' => $this->payload['row']['ID'], 'batch_id' => $response['batchId']]);
+        //Document::create(['name' => $this->payload['row']['ID'], 'batch_id' => $response['batchId']]);
+        $doc = Document::find($this->payload['id']);
+        $doc->update([
+            'batch_id' => $response['batchId'],
+            'updated_at' => now()
+        ]);
 
         DownloadDocumentJob::dispatch([
             'batch_id' => $response['batchId'],
