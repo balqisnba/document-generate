@@ -28,3 +28,4 @@ Route::get('/documents', [DocumentController::class, 'getDocuments'])->name('doc
 Route::get('/documents/create', [DocumentController::class, 'createDocuments'])->name('documents.create');
 Route::get('/dashboard', [DashboardController::class,'index'])->name('dashboard.index');
 Route::get('/roles', [RolesController::class,'index'])->name('roles.index');
+Route::post('/documents/store', [DocumentController::class, 'store'])->name('documents.store');
