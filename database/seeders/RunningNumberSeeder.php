@@ -22,5 +22,14 @@ class RunningNumberSeeder extends Seeder
             'current_number' => 0,
             'leading_zeroes' => 5
         ]);
+
+        DB::table('running_numbers')->insert([
+            'student_type' => 'UG',
+            'document_type' => 'SJ',
+            'prefix' => 'UG',
+            'year' => 2025,
+            'current_number' => 0,
+            'leading_zeroes' => 4
+        ]);
     }
 }
