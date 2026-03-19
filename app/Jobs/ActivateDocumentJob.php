@@ -38,7 +38,7 @@ class ActivateDocumentJob implements ShouldQueue
             'Authorization' => 'Bearer ' . $this->payload['certus_api_key'],
             'issuer-impersonate' => $this->payload['issuer'],
         ])
-        ->put(env('CERTUS_BASE_API_URL') . '/batches' . '/' . $this->payload['batch_id'] . '/activation');
+        ->put(env('CERTUS_BASE_API_URL_INTEGRATION') . '/batches' . '/' . $this->payload['batch_id'] . '/activation');
 
         if ($response->successful()) {
             DB::table('documents')->where('batch_id',$this->payload['batch_id'])

@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('student_type');
             $table->string('document_type');
-            $table->string('year');
             $table->integer('current_number');
             $table->integer('leading_zeroes');
             $table->timestamps();

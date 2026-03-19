@@ -35,7 +35,7 @@ class RevokeDocumentJob implements ShouldQueue
     public function handle(): void
     {
         //
-        $url = env('CERTUS_BASE_API_URL') . '/batches' . '/' . $this->payload['batch_id'] . '/documents/revocation';
+        $url = env('CERTUS_BASE_API_URL_INTEGRATION') . '/batches' . '/' . $this->payload['batch_id'] . '/documents/revocation';
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $this->payload['certus_api_key'],
             'issuer-impersonate' => $this->payload['issuer'],
