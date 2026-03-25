@@ -21,15 +21,33 @@ class DocumentController extends Controller
 
     public function createDocuments(Request $request) {
         $user = Auth::user();
+        if (!$userRole) {
+            return back()->with('error', 'No role assigned');
+        }
+
+        $allowed = [
+            'SUPER ADMIN' => ['UG', 'UG-SEPARA', 'PG'],
+            'UG ADMIN' => ['UG'],
+            'UG SEPARA ADMIN' => ['UG-SEPARA'],
+            'PG ADMIN' => ['PG'],
+        ];
+
+        $studentType = $request->student_type;
+
+        if (!in_array($studentType, $allowed[$userRole] ?? [])) {
+            return back()->with('error', 'Not allowed');
+        }
+
         $selection = $request['student_type'] . "_" . $request['document_type'];
+
         $running_number = DB::table('running_numbers')
-            ->where('student_type',$request['student_type'])
-            ->where('document_type',$request['document_type'])
+            ->where('student_type', $request['student_type'])
+            ->where('document_type', $request['document_type'])
             ->first();
 
-        list($cleaned_output,$template) = $this->selectDataProcess($selection,$running_number);
+        list($cleaned_output, $template) = $this->selectDataProcess($selection, $running_number);
 
-        if (!empty($cleaned_output) || $cleaned_output != null) {
+        if (!empty($cleaned_output)) {
             foreach ($cleaned_output as $row) {
                 $payload = [
                     'document_name' => $row['ID'],
@@ -38,19 +56,21 @@ class DocumentController extends Controller
                     'issuer' => $user->issuer,
                     'template' => $template
                 ];
+
                 GenerateDocumentJob::dispatch($payload)->onQueue('generate');
             }
 
-            DB::table('running_numbers')->where('student_type',$running_number->student_type)
-            ->where('document_type',$running_number->document_type)
-            ->where('year',$running_number->year)
-            ->update([
-                'current_number' => $running_number->current_number,
-                'updated_at' => now()
-            ]);
+            DB::table('running_numbers')
+                ->where('student_type', $running_number->student_type)
+                ->where('document_type', $running_number->document_type)
+                ->where('year', $running_number->year)
+                ->update([
+                    'current_number' => $running_number->current_number,
+                    'updated_at' => now()
+                ]);
         }
 
-        return back();
+        return back()->with('success', 'Documents generated');
         // return view('documents.create', compact('selection','cleaned_output','running_number','template'));
     }
 
@@ -385,16 +405,16 @@ class DocumentController extends Controller
     }
 
     public function store(Request $request)
-{
-    $request->validate([
-        'document_file' => 'required|file|mimes:pdf,jpg,png|max:2048',
-    ]);
+    {
+        $request->validate([
+            'document_file' => 'required|file|mimes:pdf,jpg,png|max:2048',
+        ]);
 
-    if ($request->hasFile('document_file')) {
-        $file = $request->file('document_file');
-        $path = $file->store('documents', 'public');
+        if ($request->hasFile('document_file')) {
+            $file = $request->file('document_file');
+            $path = $file->store('documents', 'public');
+        }
+
+        return back()->with('success', 'File uploaded!');
     }
-
-    return back()->with('success', 'File uploaded!');
-}
 }

@@ -2,6 +2,10 @@
 
 @section('content')
 
+@php
+    $roles = optional(Auth::user()->roles)->name;
+@endphp
+
 <style>
 
 	.container{
@@ -215,11 +219,19 @@
 
 					<div class="select-box">
 
-						<select id="student_type" name="student_type">
+						<select name="student_type">
 
-							<option value="UG">UG</option>
-							<option value="UG-SEPARA">UG SEPARA</option>
-							<option value="PG">PG</option>
+							@if($roles === 'SUPER ADMIN' || $roles === 'UG ADMIN')
+								<option value="UG">UG</option>
+							@endif
+
+							@if($roles === 'SUPER ADMIN' || $roles === 'UG SEPARA ADMIN')
+								<option value="UG-SEPARA">UG SEPARA</option>
+							@endif
+
+							@if($roles === 'SUPER ADMIN' || $roles === 'PG ADMIN')
+								<option value="PG">PG</option>
+							@endif
 
 						</select>
 
