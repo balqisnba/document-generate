@@ -205,7 +205,8 @@
 
 		<h2>Student Documents</h2>
 
-		<form action="{{ route('documents.create') }}" method="GET">
+		<form action="{{ route('documents.create') }}" method="POST">
+			@csrf
 
 			<div class="form-row">
 
@@ -265,7 +266,7 @@
 
 		<h2>Upload Document</h2>
 
-		<form action="{{ route('documents.store') }}" method="POST" enctype="multipart/form-data">
+		<form action="{{ route('documents.create') }}" method="POST" enctype="multipart/form-data">
 			@csrf
 
 			<div class="form-row">

@@ -11,6 +11,7 @@
     @endif
     <h1>{{ $template }}</h1>
     <h1>{{ $student_type }}</h1>
+    <h1>{{ $check }}</h1>
     @if($cleaned_output != null)
     @foreach($cleaned_output as $row)
         <table>
@@ -28,6 +29,6 @@
         <p>---------------------------------------------------------------------------------------------------------------------------------------------------------------</p>
     @endforeach
     @endif
-    <p>{{ print_r($response) }}</p>
+    
 </body>
 </html>
