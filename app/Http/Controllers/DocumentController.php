@@ -25,6 +25,7 @@ class DocumentController extends Controller
 
     public function createDocuments(Request $request) {
         $user = Auth::user();
+        $userRole = $user->role->name ?? null;
         if (!$userRole) {
             return back()->with('error', 'No role assigned');
         }
