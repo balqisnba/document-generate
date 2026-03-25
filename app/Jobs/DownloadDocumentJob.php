@@ -51,8 +51,9 @@ class DownloadDocumentJob implements ShouldQueue
             ->get(env('CERTUS_BASE_API_URL_INTEGRATION') . '/batches' . '/' . $this->payload['batch_id']);
 
             $current_status = $response['status'];
+            $downloadable_status = ['GENERATED','DOWNLOADED'];
 
-            if ($current_status != "GENERATED") {
+            if (!in_array($current_status,$downloadable_status)) { // $current_status != "GENERATED"
                 sleep($delay);
                 $attempts++;
             } else {

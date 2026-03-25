@@ -82,23 +82,70 @@ class DocumentController extends Controller
         switch($selection) {
             case 'UG_TR':
                 $template = 'utemKQVEMN';
-                $initial_column_selection = [
-                    DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"), 'SESI_KONVO AS CONVO_SESSION','KOD_FAKULTI AS FACULTY_CODE', 'FAKULTI AS FACULTY',
-                    'KOD_PROGRAM AS PROGRAMME_CODE', 'PROGRAM AS PROGRAMME', 'NAMA AS NAME', 'NOMATRIK AS STUDENT_ID_NUMBER', 'NOKP AS IC/PASSPORT_NUMBER',
-                    'SESI_DAFTAR AS INTAKE_SESSION', 'TARIKH_LAHIR AS DATE_OF_BIRTH', 'JANTINA AS GENDER', 'TAHUN_KONVO AS GRADUATION',
-                    'TKH_SAH_SENAT AS SENATE_DATE', 'CGPA_AKHIR AS FINAL_CGPA/STATUS', 'JUM_ALL AS TOTAL_CREDIT', 'JKP_TANPA_GRED AS CREDIT_TRANSFER_WITHOUT_GRADE',
-                    'JKP_DENGAN_GRED AS CREDIT_TRANSFER_WITH_GRADE',
-                    'JKD AS TOTAL CREDIT_EARNED', DB::raw('0 AS CURRENT_PAGE,0 AS TOTAL_PAGES,0 AS PAGE_POINTS'),
-                    DB::raw("CASE
-                        WHEN TAG = 'PK_TANPA_GRED' THEN 'CREDIT TRANSFER WITHOUT GRADE'
-                        WHEN TAG = 'PK_BERGRED' THEN 'CREDIT TRANSFER WITH GRADE'
-                        WHEN TAG = 'PK_CTM' THEN 'CREDIT TRANSFER MOOC (CTM)'
-                        ELSE SESI
-                        END AS SEMESTER
-                    "), 'GPA', 'CGPA', 'JKD_BY_SESI AS CREDIT', "DL_BI AS DEAN_LIST", 'NAMA_KURSUS AS COURSE_NAME', 'GRED AS COURSE_GRADE',
-                    DB::raw("CONCAT_WS('|',KURSUS,STATUS_UM_UG,KREDIT,MATANILAI) AS COURSE_INFORMATION")];
+                // $initial_column_selection = [
+                //     DB::raw("'' AS ID"), DB::raw("'' AS SERIAL_NUMBER"), 'SESI_KONVO AS CONVO_SESSION','KOD_FAKULTI AS FACULTY_CODE', 'FAKULTI AS FACULTY',
+                //     'KOD_PROGRAM AS PROGRAMME_CODE', 'PROGRAM AS PROGRAMME', 'NAMA AS NAME', 'NOMATRIK AS STUDENT_ID_NUMBER', 'NOKP AS IC/PASSPORT_NUMBER',
+                //     'SESI_DAFTAR AS INTAKE_SESSION', 'TARIKH_LAHIR AS DATE_OF_BIRTH', 'JANTINA AS GENDER', 'TAHUN_KONVO AS GRADUATION',
+                //     'TKH_SAH_SENAT AS SENATE_DATE', 'CGPA_AKHIR AS FINAL_CGPA/STATUS', 'JUM_ALL AS TOTAL_CREDIT', 'JKP_TANPA_GRED AS CREDIT_TRANSFER_WITHOUT_GRADE',
+                //     'JKP_DENGAN_GRED AS CREDIT_TRANSFER_WITH_GRADE',
+                //     'JKD AS TOTAL CREDIT_EARNED', DB::raw('0 AS CURRENT_PAGE,0 AS TOTAL_PAGES,0 AS PAGE_POINTS'),
+                //     DB::raw("CASE
+                //         WHEN TAG = 'PK_TANPA_GRED' THEN 'CREDIT TRANSFER WITHOUT GRADE'
+                //         WHEN TAG = 'PK_BERGRED' THEN 'CREDIT TRANSFER WITH GRADE'
+                //         WHEN TAG = 'PK_CTM' THEN 'CREDIT TRANSFER MOOC (CTM)'
+                //         ELSE SESI
+                //         END AS SEMESTER
+                //     "), 'GPA', 'CGPA', 'JKD_BY_SESI AS CREDIT', "DL_BI AS DEAN_LIST", 'NAMA_KURSUS AS COURSE_NAME', 'GRED AS COURSE_GRADE',
+                //     DB::raw("CONCAT_WS('|',KURSUS,STATUS_UM_UG,KREDIT,MATANILAI) AS COURSE_INFORMATION")];
                 
-                $output = $this->queryTranscriptData('ug_transcript_data',$initial_column_selection);
+                $normalisationMap = [
+                    "ID" => ["type" => 'add', "default" => ''],
+                    "SERIAL_NUMBER" => ["type" => 'add', "default" => ''],
+                    "CONVO_SESSION" => ["type" => 'rename', "from" => 'SESI_KONVO'],
+                    "FACULTY_CODE" => ["type" => 'rename', "from" => 'KOD_FAKULTI'],
+                    "FACULTY" => ["type" => 'rename', "from" => 'FAKULTI'],
+                    "PROGRAMME_CODE" => ["type" => 'rename', "from" => 'KOD_PROGRAM'],
+                    "PROGRAMME" => ["type" => 'rename', "from" => 'PROGRAM'],
+                    "NAME" => ["type" => 'rename', "from" => 'NAMA'],
+                    "STUDENT_ID_NUMBER" => ["type" => 'rename', "from" => 'NOMATRIK'],
+                    "IC/PASSPORT_NUMBER" => ["type" => 'rename', "from" => 'NOKP'],
+                    "INTAKE_SESSION" => ["type" => 'rename', "from" => 'SESI_DAFTAR'],
+                    "DATE_OF_BIRTH" => ["type" => 'rename', "from" => 'TARIKH_LAHIR'],
+                    "GENDER" => ["type" => 'rename', "from" => 'JANTINA'],
+                    "GRADUATION" => ["type" => 'rename', "from" => 'TAHUN_KONVO'],
+                    "SENATE_DATE" => ["type" => 'rename', "from" => 'TKH_SAH_SENAT'],
+                    "FINAL_CGPA/STATUS" => ["type" => 'rename', "from" => 'CGPA_AKHIR'],
+                    "TOTAL_CREDIT" => ["type" => 'rename', "from" => 'JUM_ALL'],
+                    "CREDIT_TRANSFER_WITHOUT_GRADE" => ["type" => 'rename', "from" => 'JKP_TANPA_GRED'],
+                    "CREDIT_TRANSFER_WITH_GRADE" => ["type" => 'rename', "from" => 'JKP_DENGAN_GRED'],
+                    "CREDIT_EARNED" => ["type" => 'rename', "from" => 'JKD'],
+                    "CURRENT_PAGE" => ["type" => 'add', "default" => 0],
+                    "TOTAL_PAGES" => ["type" => 'add', "default" => 0],
+                    "PAGE_POINTS" => ["type" => 'add', "default" => 0],
+                    "SEMESTER" => ["type" => 'conditional', "conditions" => [
+                        ["if" => ["TAG" => "PK_TANPA_GRED"], "then" => 'CREDIT TRANSFER WITHOUT GRADE'],
+                        ["if" => ["TAG" => "PK_BERGRED"], "then" => 'CREDIT TRANSFER WITH GRADE'],
+                        ["if" => ["TAG" => "PK_CTM"], "then" => 'CREDIT TRANSFER MOOC (CTM)']
+                    ], "default" => "SESI"],
+                    "GPA" => ["type" => 'keep'],
+                    "CGPA" => ["type" => 'keep'],
+                    "CREDIT" => ["type" => 'rename', "from" => 'JKD_BY_SESI'],
+                    "DEAN_LIST" => ["type" => 'rename', "from" => 'DL_BI'],
+                    "COURSE_NAME" => ["type" => 'rename', "from" => 'NAMA_KURSUS'],
+                    "COURSE_GRADE" => ["type" => 'rename', "from" => 'GRED'],
+                    "COURSE_INFORMATION" => ["type" => 'merge', "separator" => '|', 'columns' => ['KURSUS','STATUS_UM_UG','KREDIT','MATANILAI']],
+                ];
+
+                if ($csv != null) {
+                    $output = $this->dataFromCSV($csv);
+                } else {
+                    $output = $this->dataFromQuery('ug_transcript_data');
+                }
+
+                $output = $this->normaliseColumns($output,$normalisationMap);
+                $output = $this->obtainTranscriptData($output);
+
+                // $output = $this->queryTranscriptData('ug_transcript_data',$initial_column_selection);
                 if ($output->isEmpty()) {
                     return [];
                 }
@@ -135,7 +182,7 @@ class DocumentController extends Controller
                 }
 
                 $output = $this->normaliseColumns($output,$normalisationMap);
-                $output = $this->queryCertificateData($output,$running_number);
+                $output = $this->obtainCertificateData($output,$running_number);
                 // $output = $this->queryCertificateData('ug_sijil_data',$initial_column_selection, $running_number);
                 break;
             case 'UG_CR':
@@ -176,7 +223,7 @@ class DocumentController extends Controller
                 }
 
                 $output = $this->normaliseColumns($output,$normalisationMap);
-                $output = $this->queryCertificateData($output,$running_number);
+                $output = $this->obtainCertificateData($output,$running_number);
                 // $output = $this->queryCertificateData('pg_sijil_data',$initial_column_selection, $running_number);
                 break;
             default:
@@ -222,6 +269,37 @@ class DocumentController extends Controller
                     case 'add':
                         $normalised[$new_name] = $rule['default'];
                         break;
+
+                    case 'merge':
+                        $arr = [];
+                        foreach ($rule['columns'] as $col) {
+                            array_push($arr,$data[$col]);
+                        }
+                        $normalised[$new_name] = implode($rule['separator'],$arr);
+                        break;
+
+                    case 'keep':
+                        $normalised[$new_name] = $data[$new_name];
+                        break;
+
+                    case 'conditional':
+                        $value = $data[$rule["default"]];
+                        $found = false;
+                        foreach ($rule['conditions'] as $condition) {
+                            foreach ($condition['if'] as $if => $expected) {
+                                if ($data[$if] == $expected) {
+                                    $value = $condition['then'];
+                                    $found = true;
+                                    break;
+                                }
+                            }
+
+                            if ($found) {
+                                break;
+                            }
+                        }
+                        $normalised[$new_name] = $value;
+                        break;
                     
                     default:
                         # code...
@@ -233,9 +311,8 @@ class DocumentController extends Controller
         });
     }
 
-    protected function queryTranscriptData($table_name,$column_selection) {
-        return DB::table($table_name)->select($column_selection)->get()
-        ->groupBy(['STUDENT_ID_NUMBER', 'SEMESTER']) // Group by student, then year
+    protected function obtainTranscriptData($rows) {
+        return $rows->groupBy(['STUDENT_ID_NUMBER', 'SEMESTER']) // Group by student, then year
         ->flatMap(function ($sem) {
             return $sem->flatMap(function ($courses) {
                 $courseCount = $courses->count(); // Count courses for this student-year
@@ -250,7 +327,24 @@ class DocumentController extends Controller
         ->values();
     }
 
-    protected function queryCertificateData($rows, $running_number) {
+    // protected function queryTranscriptData($table_name,$column_selection) {
+    //     return DB::table($table_name)->select($column_selection)->get()
+    //     ->groupBy(['STUDENT_ID_NUMBER', 'SEMESTER']) // Group by student, then year
+    //     ->flatMap(function ($sem) {
+    //         return $sem->flatMap(function ($courses) {
+    //             $courseCount = $courses->count(); // Count courses for this student-year
+
+    //             // Add course_count to each row in this group
+    //             return $courses->map(function ($row) use ($courseCount) {
+    //                 $row->COURSE_COUNT = $courseCount;
+    //                 return $row;
+    //             });
+    //         });
+    //     })
+    //     ->values();
+    // }
+
+    protected function obtainCertificateData($rows, $running_number) {
         return $rows->map(function ($row) {
             return (array) $row;
         })
@@ -391,7 +485,7 @@ class DocumentController extends Controller
             }
 
             $item->CURRENT_PAGE = $current_page;
-            $item->SERIAL_NUMBER = $running_number->prefix . ($running_number->year % 100) . str_pad($running_number->current_number,$running_number->leading_zeroes,"0",STR_PAD_LEFT);
+            $item->SERIAL_NUMBER = $running_number->prefix . substr($item->GRADUATION,-2) . str_pad($running_number->current_number,$running_number->leading_zeroes,"0",STR_PAD_LEFT);
             $item->ID = collect([$item->STUDENT_ID_NUMBER,'TR','MS',$item->CURRENT_PAGE,$item->SERIAL_NUMBER])->join('_');
             $item->PAGE_POINTS = $current_points; // This changes the object in memory
             $item->COURSE_INFORMATION = $item->COURSE_INFORMATION . '|' . $course_count . '|' . $item->COURSE_COUNT;
@@ -430,7 +524,7 @@ class DocumentController extends Controller
         $temp->COURSE_COUNT = null;
 
         $temp->CURRENT_PAGE = $current_page;
-        $temp->SERIAL_NUMBER = $running_number->prefix . ($running_number->year % 100) . str_pad($running_number->current_number,$running_number->leading_zeroes,"0",STR_PAD_LEFT);
+        $temp->SERIAL_NUMBER = $running_number->prefix . substr($temp->GRADUATION,-2) . str_pad($running_number->current_number,$running_number->leading_zeroes,"0",STR_PAD_LEFT);
         $temp->ID = collect([$temp->STUDENT_ID_NUMBER,'TR','MS',$temp->CURRENT_PAGE,$temp->SERIAL_NUMBER])->join('_');
 
         return $temp;
