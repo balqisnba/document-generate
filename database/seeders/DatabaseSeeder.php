@@ -20,9 +20,11 @@ class DatabaseSeeder extends Seeder
         //     'email' => 'test@example.com',
         // ]);
 
-        DB::table('users')->truncate();
-        DB::table('running_numbers')->truncate();
+        // DB::table('roles')->truncate();
+        // DB::table('users')->truncate();
+        // DB::table('running_numbers')->truncate();
         $this->call([
+            RoleSeeder::class,
             UsersTableSeeder::class,
             RunningNumberSeeder::class
     ]);

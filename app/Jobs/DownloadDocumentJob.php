@@ -48,11 +48,12 @@ class DownloadDocumentJob implements ShouldQueue
                 'Authorization' => 'Bearer ' . $this->payload['certus_api_key'],
                 'issuer-impersonate' => $this->payload['issuer'],
             ])
-            ->get(env('CERTUS_BASE_API_URL') . '/batches' . '/' . $this->payload['batch_id']);
+            ->get(env('CERTUS_BASE_API_URL_INTEGRATION') . '/batches' . '/' . $this->payload['batch_id']);
 
             $current_status = $response['status'];
+            $downloadable_status = ['GENERATED','DOWNLOADED'];
 
-            if ($current_status != "GENERATED") {
+            if (!in_array($current_status,$downloadable_status)) { // $current_status != "GENERATED"
                 sleep($delay);
                 $attempts++;
             } else {
@@ -68,7 +69,7 @@ class DownloadDocumentJob implements ShouldQueue
             'Authorization' => 'Bearer ' . $this->payload['certus_api_key'],
             'issuer-impersonate' => $this->payload['issuer'],
         ])
-        ->get(env('CERTUS_BASE_API_URL') . '/batches' . '/' . $this->payload['batch_id'] . '/download');
+        ->get(env('CERTUS_BASE_API_URL_INTEGRATION') . '/batches' . '/' . $this->payload['batch_id'] . '/download');
 
         if ($response->successful()) {
             $temp = tmpfile();

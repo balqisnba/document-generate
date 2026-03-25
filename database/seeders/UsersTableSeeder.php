@@ -19,8 +19,8 @@ class UsersTableSeeder extends Seeder
             'name' => 'Wan',
             'email' => 'wanmuhammad.shahriman@lembahsari.com',
             'password' => Hash::make('test123'),
-            'certus_api_key' => Crypt::encryptString(env('CERTUS_API_KEY')),
-            'issuer' => 'lembahsarisdnbhd'
+            'certus_api_key' => Crypt::encryptString(env('CERTUS_API_KEY_INTEGRATION')),
+            'issuer' => 'utem'
         ]);
     }
 }

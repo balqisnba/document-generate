@@ -64,17 +64,33 @@ class GenerateDocumentJob implements ShouldQueue
             $handle,    // stream resource
             $file_name  // filename
         )
-        ->post(env('CERTUS_BASE_API_URL') . '/batches', [
-            'name' => 'Test ' . $this->payload['document_name'],
-            'description' => '25_Feb ' . $this->payload['document_name'],
+        ->post(env('CERTUS_BASE_API_URL_INTEGRATION') . '/batches', [
+            'name' => $this->payload['document_name'],
+            'description' => $this->payload['document_name'],
             'templateId' => $this->payload['template'],
-            'documentTypeId' => env('CERTUS_DOCUMENT_TYPE'),
+            'documentTypeId' => env('CERTUS_DOCUMENT_TYPE_INTEGRATION'),
             'mergedPdf' => false
         ]);
 
+        
+        if ($response->failed()) {
+
+            // Extract message (or full body)
+            $errorMessage = $response->body(); // or json('message')
+
+            // Throw an exception so Laravel logs it in failed_jobs
+            throw new \Exception("API request failed: " . $errorMessage);
+        }
+
+
         fclose($handle);
 
-        Document::create(['name' => $this->payload['row']['ID'], 'batch_id' => $response['batchId']]);
+        //Document::create(['name' => $this->payload['row']['ID'], 'batch_id' => $response['batchId']]);
+        $doc = Document::find($this->payload['id']);
+        $doc->update([
+            'batch_id' => $response['batchId'],
+            'updated_at' => now()
+        ]);
 
         DownloadDocumentJob::dispatch([
             'batch_id' => $response['batchId'],

@@ -209,7 +209,8 @@
 
 		<h2>Student Documents</h2>
 
-		<form action="{{ route('documents.create') }}" method="GET">
+		<form action="{{ route('documents.create') }}" method="POST">
+			@csrf
 
 			<div class="form-row">
 
@@ -277,7 +278,7 @@
 
 		<h2>Upload Document</h2>
 
-		<form action="{{ route('documents.store') }}" method="POST" enctype="multipart/form-data">
+		<form action="{{ route('documents.create') }}" method="POST" enctype="multipart/form-data">
 			@csrf
 
 			<div class="form-row">
@@ -330,7 +331,7 @@
 
 		<div class="btn-group">
 
-			<form method="POST">
+			<form action="{{ route('documents.activate') }}" method="POST">
 
 				@csrf
 
@@ -341,14 +342,14 @@
 			</form>
 
 
-			<form method="POST">
+			<form action="{{ route('documents.revoke') }}" method="POST">
 
 				@csrf
 
-				<input type="hidden" name="quickSearch" value="{{ request('quickSearch') }}">
+				<input type="hidden" name="quickSearch" id="quickSearch">
 
 				<button type="submit">
-					Revoke All Documents
+					Revoke Selected Documents
 				</button>
 
 			</form>
@@ -529,6 +530,9 @@
 			searching:true
 		});
 
+		table.on('search.dt', function () {
+			$('#quickSearch').val(table.search());
+		});
 
 		/* DATE RANGE FILTER FUNCTION */
 
