@@ -56,13 +56,7 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-<<<<<<< HEAD
-    public function roles()
-    {
-        return $this->belongsTo(Roles::class, 'role_id');
-=======
     public function role() {
         return $this->belongsTo(Role::class);
->>>>>>> origin/main
     }
 }

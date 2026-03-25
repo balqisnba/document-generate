@@ -3,7 +3,7 @@
 @section('content')
 
 @php
-    $roles = optional(Auth::user()->roles)->name;
+    $roles = optional(Auth::user()->role)->name;
 @endphp
 
 <style>
