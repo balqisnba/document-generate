@@ -207,38 +207,42 @@
 
 	<div class="card">
 
-		<h2>Student Documents</h2>
+		<h2>Student Documents via Query ({{ $roles }})</h2>
 
 		<form action="{{ route('documents.create') }}" method="POST">
 			@csrf
 
 			<div class="form-row">
 
+				@if($roles === 'SUPER ADMIN')
 				<div class="form-group">
 
 					<label>Student Type</label>
 
 					<div class="select-box">
 
-						<select name="student_type">
-
-							@if($roles === 'SUPER ADMIN' || $roles === 'UG ADMIN')
+						<select id="student_type_1" name="student_type">
 								<option value="UG">UG</option>
-							@endif
-
-							@if($roles === 'SUPER ADMIN' || $roles === 'UG SEPARA ADMIN')
 								<option value="UG-SEPARA">UG SEPARA</option>
-							@endif
-
-							@if($roles === 'SUPER ADMIN' || $roles === 'PG ADMIN')
 								<option value="PG">PG</option>
-							@endif
-
 						</select>
 
 					</div>
 
 				</div>
+				@endif
+
+				@if($roles === 'UG ADMIN')
+				<input type="hidden" id="student_type_1" name="student_type" value="UG">
+				@endif
+
+				@if($roles === 'UG SEPARA ADMIN')
+				<input type="hidden" id="student_type_1" name="student_type" value="UG-SEPARA">
+				@endif
+
+				@if($roles === 'PG ADMIN')
+				<input type="hidden" id="student_type_1" name="student_type" value="PG">
+				@endif
 
 
 				<div class="form-group">
@@ -247,12 +251,10 @@
 
 					<div class="select-box">
 
-						<select id="document_type" name="document_type">
-
-							<option value="TR">Transcript</option>
+						<select id="document_type_1" name="document_type">
+							<!-- <option value="TR">Transcript</option>
 							<option value="SJ">Certificate</option>
-							<option value="CR" style="display:none;">Professional Certificate</option>
-
+							<option value="CR">Professional Certificate</option> -->
 						</select>
 
 					</div>
@@ -276,7 +278,7 @@
 
 	<div class="card">
 
-		<h2>Upload Document</h2>
+		<h2>Student Documents via CSV Upload ({{ $roles }})</h2>
 
 		<form action="{{ route('documents.create') }}" method="POST" enctype="multipart/form-data">
 			@csrf
@@ -284,25 +286,39 @@
 			<div class="form-row">
 
 				<!-- Student Type Dropdown -->
+				 @if($roles == "SUPER ADMIN")
 				<div class="form-group">
 					<label>Student Type</label>
 					<div class="select-box">
-						<select name="student_type">
+						<select id="student_type_2" name="student_type">
 							<option value="UG">UG</option>
 							<option value="UG-SEPARA">UG SEPARA</option>
 							<option value="PG">PG</option>
 						</select>
 					</div>
 				</div>
+				@endif
+
+				@if($roles === 'UG ADMIN')
+				<input type="hidden" id="student_type_2" name="student_type" value="UG">
+				@endif
+
+				@if($roles === 'UG SEPARA ADMIN')
+				<input type="hidden" id="student_type_2" name="student_type" value="UG-SEPARA">
+				@endif
+
+				@if($roles === 'PG ADMIN')
+				<input type="hidden" id="student_type_2" name="student_type" value="PG">
+				@endif
 
 				<!-- Document Type Dropdown -->
 				<div class="form-group">
 					<label>Document Type</label>
 					<div class="select-box">
-						<select name="document_type">
-							<option value="TR">Transcript</option>
+						<select id="document_type_2" name="document_type">
+							<!-- <option value="TR">Transcript</option>
 							<option value="SJ">Certificate</option>
-							<option value="CR">Professional Certificate</option>
+							<option value="CR">Professional Certificate</option> -->
 						</select>
 					</div>
 				</div>
@@ -578,19 +594,72 @@
 
 	});
 
-	document.getElementById('student_type').addEventListener('change', function(){
+	document.addEventListener('DOMContentLoaded', function() {
+		const typeOptions = {
+			"UG" : [
+				{value: "TR", text: "Transcript"},
+				{value: "SJ", text: "Certificate"},
+				{value: "CR", text: "Professional Certificate"},
+			],
+			"UG-SEPARA" : [
+				{value: "TR", text: "Transcript"},
+				{value: "SJ", text: "Certificate"}
+			],
+			"PG" : [
+				{value: "TR", text: "Transcript"},
+				{value: "SJ", text: "Certificate"}
+			]
+		};
 
-		const docType = document.getElementById('document_type');
-		const crOption = docType.querySelector('option[value="CR"]');
+		
+		const studentType_1 = document.getElementById('student_type_1');
+		const docType_1 = document.getElementById('document_type_1');
 
-		if(this.value === 'UG'){
-			crOption.style.display = 'block';
-		}else{
-			crOption.style.display = 'none';
+		studentType_1.addEventListener('change', function() {
+			const selectedType = this.value;
+			docType_1.innerHTML = "";
+
+			
+			if (!typeOptions[selectedType]) return;
+
+			typeOptions[selectedType].forEach(opt => {
+				let option = document.createElement('option');
+				option.value = opt.value;
+				option.textContent = opt.text;
+				docType_1.appendChild(option);
+			});
+
+		});
+
+		const studentType_2 = document.getElementById('student_type_2');
+		const docType_2 = document.getElementById('document_type_2');
+
+		studentType_2.addEventListener('change', function() {
+			const selectedType = this.value;
+			docType_2.innerHTML = "";
+
+			
+			if (!typeOptions[selectedType]) return;
+
+			typeOptions[selectedType].forEach(opt => {
+				let option = document.createElement('option');
+				option.value = opt.value;
+				option.textContent = opt.text;
+				docType_2.appendChild(option);
+			});
+
+		});
+
+		if (studentType_1.value) {
+				studentType_1.dispatchEvent(new Event('change'));
+		}
+		
+		if (studentType_2.value) {
+				studentType_2.dispatchEvent(new Event('change'));
 		}
 
-	});
 
+	});
 </script>
 
 @endpush
