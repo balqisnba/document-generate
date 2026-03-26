@@ -703,4 +703,11 @@ class DocumentController extends Controller
 
         return back()->with('success', 'File uploaded!');
     }
+
+    public function view($id)
+    {
+        $document = Document::findOrFail($id);
+
+        return view('documents.view', compact('document'));
+    }
 }

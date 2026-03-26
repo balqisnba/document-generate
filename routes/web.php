@@ -33,3 +33,4 @@ Route::post('/documents/revoke', [DocumentController::class, 'revokeDocuments'])
 Route::get('/dashboard', [DashboardController::class,'index'])->name('dashboard.index');
 Route::get('/roles', [RolesController::class,'index'])->name('roles.index');
 Route::post('/documents/store', [DocumentController::class, 'store'])->name('documents.store');
+Route::get('/documents/{id}', [DocumentController::class, 'view'])->name('documents.view');

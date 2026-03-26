@@ -220,7 +220,7 @@
 
 					<div class="select-box">
 
-						<select name="student_type">
+						<select name="student_type" id="student_type_main">
 
 							@if($roles === 'SUPER ADMIN' || $roles === 'UG ADMIN')
 								<option value="UG">UG</option>
@@ -479,7 +479,7 @@
 
 						@elseif ($row->status == "PENDING" || $row->status == "DOWNLOADED")
 
-							<a href=""
+							<a href="{{ route('documents.view', $row->id) }}"
 								class="view-icon"
 								title="View Document">
 
