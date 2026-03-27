@@ -58,15 +58,14 @@ class DocumentController extends Controller
         list($cleaned_output,$template) = $this->selectDataProcess($selection,$running_number,$uploaded_csv);
 
         if (!empty($cleaned_output) || $cleaned_output != null) {
-            $payload = [
-                'jobType' => 'generate',
-                'jobPayload' => [
+            $jobPayload = [
                     'user' => $user,
                     'student_type' => $student_type,
                     'template' => $template,
                     'csv' => $cleaned_output
-                    ]
-            ];
+                ];
+
+            $payload = $this->createPayload('generate',$jobPayload);
 
             BeginProcessJob::dispatch($payload)->onQueue('process');
             // foreach ($cleaned_output as $row) {
@@ -426,13 +425,21 @@ class DocumentController extends Controller
         $documents = Document::where('status','DOWNLOADED')->get('batch_id')->toArray();
 
         if (!empty($documents)) {
-            foreach ($documents as $key => $value) {
-                ActivateDocumentJob::dispatch([
-                    "issuer" => $user->issuer,
-                    "certus_api_key" => $user->certus_api_key,
-                    "batch_id" => $value['batch_id']
-                ])->onQueue('activate');
-            }
+            $jobPayload = [
+                'user' => $user,
+                'documents' => $documents
+            ];
+
+            $payload = $this->createPayload('activate',$jobPayload);
+
+            BeginProcessJob::dispatch($payload)->onQueue('process');
+            // foreach ($documents as $key => $value) {
+            //     ActivateDocumentJob::dispatch([
+            //         "issuer" => $user->issuer,
+            //         "certus_api_key" => $user->certus_api_key,
+            //         "batch_id" => $value['batch_id']
+            //     ])->onQueue('activate');
+            // }
 
             return back()->with('success', 'All Documents activated successfully!');
         }
@@ -447,15 +454,23 @@ class DocumentController extends Controller
         $count = 0;
         
         if (!empty($documents)) {
-            foreach($documents as $doc) {
-                $count++;
-                RevokeDocumentJob::dispatch([
-                        "issuer" => $user->issuer,
-                        "certus_api_key" => $user->certus_api_key,
-                        "batch_id" => $doc['batch_id'],
-                        "name" => [$doc['name']]
-                    ])->onQueue('revoke');
-            }
+            $jobPayload = [
+                'user' => $user,
+                'documents' => $documents
+            ];
+
+            $payload = $this->createPayload('revoke',$jobPayload);
+
+            BeginProcessJob::dispatch($payload)->onQueue('process');
+            // foreach($documents as $doc) {
+            //     $count++;
+            //     RevokeDocumentJob::dispatch([
+            //             "issuer" => $user->issuer,
+            //             "certus_api_key" => $user->certus_api_key,
+            //             "batch_id" => $doc['batch_id'],
+            //             "name" => [$doc['name']]
+            //         ])->onQueue('revoke');
+            // }
 
             return back()->with('success', 'All Documents revoked successfully!');
         }
@@ -737,5 +752,20 @@ class DocumentController extends Controller
         return response()->file($fullPath, [
             'X-Frame-Options' => 'ALLOWALL'
         ]);
+    }
+
+    protected function createPayload($jobType,$jobPayload) {
+        //user,student_type,template,csv,documents
+        $items = ['user','student_type','template','csv','documents'];
+        $newPayload = [];
+
+        foreach ($items as $item) {
+            $newPayload[$item] = $jobPayload[$item] ?? null;
+        }
+        
+        return [
+                'jobType' => $jobType,
+                'jobPayload' => $jobPayload
+            ];
     }
 }
