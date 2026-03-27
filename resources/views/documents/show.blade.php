@@ -495,7 +495,7 @@
 
 						@elseif ($row->status == "PENDING" || $row->status == "DOWNLOADED")
 
-							<a href=""
+							<a href="{{ route('documents.view', $row->id) }}"
 								class="view-icon"
 								title="View Document">
 

@@ -690,17 +690,24 @@ class DocumentController extends Controller
         return $output;
     }
 
-    public function store(Request $request)
+    // public function store(Request $request)
+    // {
+    //     $request->validate([
+    //         'document_file' => 'required|file|mimes:pdf,jpg,png|max:2048',
+    //     ]);
+
+    //     if ($request->hasFile('document_file')) {
+    //         $file = $request->file('document_file');
+    //         $path = $file->store('documents', 'public');
+    //     }
+
+    //     return back()->with('success', 'File uploaded!');
+    // }
+
+    public function view($id)
     {
-        $request->validate([
-            'document_file' => 'required|file|mimes:pdf,jpg,png|max:2048',
-        ]);
+        $document = Document::findOrFail($id);
 
-        if ($request->hasFile('document_file')) {
-            $file = $request->file('document_file');
-            $path = $file->store('documents', 'public');
-        }
-
-        return back()->with('success', 'File uploaded!');
+        return view('documents.view', compact('document'));
     }
 }
