@@ -126,6 +126,15 @@
 
         </div>
 
+        @if($exists)
+            <iframe 
+                src="{{ $streamUrl }}" 
+                width="100%" 
+                height="800px" 
+                style="border: none;">
+            </iframe>
+        @endif
+
         <div class="footer">
             <a href="{{ route('documents.show') }}">
                 <button class="back-btn">← Back</button>

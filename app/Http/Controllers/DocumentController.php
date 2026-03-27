@@ -10,6 +10,7 @@ use App\Jobs\ActivateDocumentJob;
 use App\Jobs\RevokeDocumentJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use App\Jobs\BeginProcessJob;
 use Illuminate\Support\Facades\Http;
@@ -708,6 +709,33 @@ class DocumentController extends Controller
     {
         $document = Document::findOrFail($id);
 
-        return view('documents.view', compact('document'));
+        $student_id = explode('_',$document->name)[0];
+        $relative = "unzipped/{$student_id}/PDF/{$document->name}.pdf";
+
+        $exists = Storage::disk('local')->exists($relative);
+        $path = Storage::disk('local')->path($relative);
+
+        
+    $streamUrl = $exists
+            ? route('documents.stream', ['filename' => $document->name])
+            : null;
+
+        return view('documents.view', compact('document','exists','streamUrl'));
+    }
+
+    public function stream($filename)
+    {
+        $id = explode('_',$filename)[0];
+        $relative = "unzipped/{$id}/PDF/{$filename}.pdf";
+
+        if (!Storage::disk('local')->exists($relative)) {
+            abort(404, 'File not found.');
+        }
+
+        $fullPath = Storage::disk('local')->path($relative);
+
+        return response()->file($fullPath, [
+            'X-Frame-Options' => 'ALLOWALL'
+        ]);
     }
 }
