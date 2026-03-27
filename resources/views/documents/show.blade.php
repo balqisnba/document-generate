@@ -221,13 +221,7 @@
 
 					<div class="select-box">
 
-<<<<<<< HEAD
-						<select name="student_type" id="student_type_main">
-
-							@if($roles === 'SUPER ADMIN' || $roles === 'UG ADMIN')
-=======
 						<select id="student_type_1" name="student_type">
->>>>>>> origin/main
 								<option value="UG">UG</option>
 								<option value="UG-SEPARA">UG SEPARA</option>
 								<option value="PG">PG</option>
