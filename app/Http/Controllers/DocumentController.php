@@ -731,11 +731,20 @@ class DocumentController extends Controller
         $path = Storage::disk('local')->path($relative);
 
         
-    $streamUrl = $exists
+        // dd([
+        //     'relative' => $relative,
+        //     'absolute' => Storage::disk('local')->path($relative),
+        //     'exists_storage' => Storage::disk('local')->exists($relative),
+        //     'exists_php' => file_exists(Storage::disk('local')->path($relative)),
+        // ]);
+
+
+        
+        $streamUrl = $exists
             ? route('documents.stream', ['filename' => $document->name])
             : null;
 
-        return view('documents.view', compact('document','exists','streamUrl'));
+        return view('documents.view', compact('document','exists','streamUrl','path'));
     }
 
     public function stream($filename)

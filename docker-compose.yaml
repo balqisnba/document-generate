@@ -2,9 +2,12 @@ services:
   web:
     build: .
     container_name: utem_test
+    env_file:
+      - .env.production
     ports:
       - "8000:80"
     volumes:
+      # - .:/var/www/html
       - ./storage:/var/www/html/storage
       - shared_docs:/shared
     depends_on:
@@ -14,26 +17,34 @@ services:
   worker_core:
     build: .
     container_name: utem_test-worker-core
+    user: www-data
     command: >
       php artisan queue:work
       --queue=process,generate,activate,revoke
       --sleep=3
       --tries=3
-    stop_grace_period: 5m
+    # stop_grace_period: 2m
+    env_file:
+      - .env.production
     volumes:
+      # - .:/var/www/html
       - ./storage:/var/www/html/storage
       - shared_docs:/shared
 
   worker_download:
     build: .
     container_name: utem_test-worker-download
+    user: www-data
     command: >
       php artisan queue:work
       --queue=download
       --sleep=3
       --tries=3
-    stop_grace_period: 5m
+    # stop_grace_period: 2m
+    env_file:
+      - .env.production
     volumes:
+      # - .:/var/www/html
       - ./storage:/var/www/html/storage
       - shared_docs:/shared
 

@@ -476,8 +476,8 @@
 
 					</td>
 
-					<td>{{ $row->created_at }}</td>
-					<td>{{ $row->updated_at }}</td>
+					<td>{{ $row->created_at->setTimezone('Asia/Kuala_Lumpur') }}</td>
+					<td>{{ $row->updated_at->setTimezone('Asia/Kuala_Lumpur') }}</td>
 
 
 					<td>
