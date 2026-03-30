@@ -551,7 +551,15 @@
 			pageLength:10,
 			lengthMenu:[5,10,25,50],
 			ordering:true,
-			searching:true
+			searching:true,			
+			columns: [
+					{ name: "name", searchable: true },
+					{ name: 'batch_id', searchable: false },
+					{ name: 'status', searchable: false },
+					{ name: 'student_type', searchable: false },
+					{ name: 'created_at', searchable: false },
+					{ name: 'updated_at', searchable: false },
+				]
 		});
 
 		table.on('search.dt', function () {
