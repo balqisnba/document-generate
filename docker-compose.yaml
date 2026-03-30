@@ -19,6 +19,7 @@ services:
       --queue=process,generate,activate,revoke
       --sleep=3
       --tries=3
+    stop_grace_period: 5m
     volumes:
       - ./storage:/var/www/html/storage
       - shared_docs:/shared
@@ -31,6 +32,7 @@ services:
       --queue=download
       --sleep=3
       --tries=3
+    stop_grace_period: 5m
     volumes:
       - ./storage:/var/www/html/storage
       - shared_docs:/shared
