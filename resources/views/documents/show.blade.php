@@ -551,7 +551,8 @@
 			pageLength:10,
 			lengthMenu:[5,10,25,50],
 			ordering:true,
-			searching:true
+			searching:true,
+			order:[[4,'desc']]
 		});
 
 		table.on('search.dt', function () {

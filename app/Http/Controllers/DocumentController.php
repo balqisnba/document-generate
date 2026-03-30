@@ -19,7 +19,7 @@ class DocumentController extends Controller
 {
     public function getDocuments() {
         $user = Auth::user();
-        $documents = Document::get();
+        $documents = Document::orderBy('updated_at', 'desc')->get();
 
         return view('documents.show', compact('documents'));
     }
