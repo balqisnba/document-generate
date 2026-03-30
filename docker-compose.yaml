@@ -1,0 +1,42 @@
+services:
+  web:
+    build: .
+    container_name: utem_test
+    ports:
+      - "8000:80"
+    volumes:
+      - ./storage:/var/www/html/storage
+      - shared_docs:/shared
+    depends_on:
+      - worker_core
+      - worker_download
+
+  worker_core:
+    build: .
+    container_name: utem_test-worker-core
+    command: >
+      php artisan queue:work
+      --queue=process,generate,activate,revoke
+      --sleep=3
+      --tries=3
+    stop_grace_period: 5m
+    volumes:
+      - ./storage:/var/www/html/storage
+      - shared_docs:/shared
+
+  worker_download:
+    build: .
+    container_name: utem_test-worker-download
+    command: >
+      php artisan queue:work
+      --queue=download
+      --sleep=3
+      --tries=3
+    stop_grace_period: 5m
+    volumes:
+      - ./storage:/var/www/html/storage
+      - shared_docs:/shared
+
+volumes:
+  shared_docs:
+    driver: local
