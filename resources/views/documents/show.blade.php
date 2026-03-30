@@ -484,6 +484,14 @@
 
 						@if ($row->status == "ACTIVATED")
 
+						<a href="{{ route('documents.view', $row->id) }}"
+								class="view-icon"
+								title="View Document">
+
+								&#128065;
+
+						</a>
+
 						<a href=""
 							class="revoke-icon"
 							title="Revoke Document"
