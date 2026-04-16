@@ -116,12 +116,12 @@
 
             <div class="field">
                 <div class="label">Created At</div>
-                <div class="value">{{ $document->created_at->format('d M Y, h:i A') }}</div>
+                <div class="value">{{ $document->created_at->setTimezone('Asia/Kuala_Lumpur')->format('d M Y, h:i A') }}</div>
             </div>
 
             <div class="field">
                 <div class="label">Updated At</div>
-                <div class="value">{{ $document->updated_at->format('d M Y, h:i A') }}</div>
+                <div class="value">{{ $document->updated_at->setTimezone('Asia/Kuala_Lumpur')->format('d M Y, h:i A') }}</div>
             </div>
 
         </div>

@@ -29,7 +29,6 @@ RUN apt-get update && apt-get install -y \
     unzip \
     git \
     curl \
-    nano \
     && docker-php-ext-install pdo pdo_sqlite pdo_mysql zip \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
@@ -51,7 +50,7 @@ WORKDIR /var/www/html
 COPY . .
 
 # Copy env (development only – NOT for production)
-RUN cp .env.example .env
+# RUN cp .env.example .env
 
 
 # --------------------------------------------------
